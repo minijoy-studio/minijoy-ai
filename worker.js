@@ -46,6 +46,32 @@ function selectedModel(url) {
   return MODELS.has(model) ? model : TEXT_MODEL;
 }
 
+// Queue responses include canonical URLs. Only accept URLs returned by fal for
+// this exact request, and only from fal's queue host (prevents SSRF).
+function queueUrl(value, requestId, kind) {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || parsed.hostname !== "queue.fal.run" ||
+        parsed.username || parsed.password || !parsed.pathname.includes(requestId)) {
+      return null;
+    }
+    if (kind === "status" && !parsed.pathname.endsWith("/status")) return null;
+    if (kind === "result" && parsed.pathname.endsWith("/status")) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function fallbackQueueUrl(model, requestId, kind) {
+  // fal queue status/result URLs use the owner and app segments, not the
+  // full multi-segment model endpoint ID.
+  const [owner, app] = model.split("/");
+  const suffix = kind === "status" ? "/status" : "";
+  return `${ORIGIN}/${owner}/${app}/requests/${requestId}${suffix}`;
+}
+
 async function falRequest(path, env, init = {}) {
   const response = await fetch(`${ORIGIN}/${path}`, {
     ...init,
@@ -162,12 +188,18 @@ export default {
           return json({ ok: false, error: "fal.ai did not return a request_id" }, 502);
         }
 
+        const statusUrl = queueUrl(data.status_url, data.request_id, "status");
+        const responseUrl = queueUrl(data.response_url, data.request_id, "result");
+        if (!statusUrl || !responseUrl) {
+          return json({ ok: false, error: "fal.ai returned invalid queue URLs" }, 502);
+        }
+
         return json({
           ok: true,
           model,
           requestId: data.request_id,
-          statusUrl: data.status_url || null,
-          responseUrl: data.response_url || null,
+          statusUrl,
+          responseUrl,
           status: data.status || "IN_QUEUE",
         }, 202);
       } catch {
@@ -179,9 +211,11 @@ export default {
     if (statusMatch && request.method === "GET") {
       const requestId = statusMatch[1];
       const model = selectedModel(url);
+      const statusUrl = queueUrl(url.searchParams.get("statusUrl"), requestId, "status")
+        || fallbackQueueUrl(model, requestId, "status");
       try {
         const { response, data } = await falRequest(
-          `${model}/requests/${requestId}/status`, env
+          statusUrl.replace(`${ORIGIN}/`, ""), env
         );
         return json({ ok: response.ok, ...data }, response.status);
       } catch {
@@ -193,9 +227,11 @@ export default {
     if (resultMatch && request.method === "GET") {
       const requestId = resultMatch[1];
       const model = selectedModel(url);
+      const responseUrl = queueUrl(url.searchParams.get("responseUrl"), requestId, "result")
+        || fallbackQueueUrl(model, requestId, "result");
       try {
         const { response, data } = await falRequest(
-          `${model}/requests/${requestId}`, env
+          responseUrl.replace(`${ORIGIN}/`, ""), env
         );
         return json({ ok: response.ok, ...data }, response.status);
       } catch {
