@@ -145,12 +145,16 @@ async function createVideo() {
     button.textContent = "Generating…";
     for (let attempt = 0; attempt < 90; attempt++) {
       await sleep(3000);
-      const statusResponse = await fetch("/api/status/" + encodeURIComponent(data.requestId) + "?model=" + encodeURIComponent(data.model));
+      const statusResponse = await fetch("/api/status/" + encodeURIComponent(data.requestId) +
+        "?model=" + encodeURIComponent(data.model) +
+        "&statusUrl=" + encodeURIComponent(data.statusUrl));
       const statusData = await readJson(statusResponse);
       if (!statusResponse.ok) throw new Error(statusData.error || "Could not check video status.");
       if (statusData.status === "FAILED") throw new Error(statusData.error || "The video provider could not complete this request.");
       if (statusData.status === "COMPLETED") {
-        const resultResponse = await fetch("/api/result/" + encodeURIComponent(data.requestId) + "?model=" + encodeURIComponent(data.model));
+        const resultResponse = await fetch("/api/result/" + encodeURIComponent(data.requestId) +
+          "?model=" + encodeURIComponent(data.model) +
+          "&responseUrl=" + encodeURIComponent(data.responseUrl));
         const resultData = await readJson(resultResponse);
         const videoUrl = resultData.video && resultData.video.url;
         if (!resultResponse.ok || !videoUrl) throw new Error(resultData.error || "The completed video URL was not returned.");
