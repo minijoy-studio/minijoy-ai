@@ -242,3 +242,5 @@ export default {
     return json({ ok: false, error: "Not found" }, 404);
   },
 };
+
+// Deployment trigger: publish the MINIJOY API source from this repository to Cloudflare.
