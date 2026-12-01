@@ -1,0 +1,47 @@
+# FLIXO AI STUDIO — CI test job.
+#
+# This file lives inside the FLIXO-STUDIO/ scope because the owning agent for
+# this project may only edit files under FLIXO-STUDIO/. GitHub only runs
+# workflows from .github/workflows/ at the repository root, so the repository
+# owner must install this file there, e.g.:
+#
+#     cp FLIXO-STUDIO/ci/flixo-studio-ci.yml .github/workflows/flixo-studio-ci.yml
+#
+# Once installed it runs the FLIXO-STUDIO test baseline on every push and PR
+# that touches the FLIXO projects.
+
+name: FLIXO STUDIO tests
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "FLIXO-STUDIO/**"
+      - "FLIXO100/**"
+      - "FLIXO/**"
+      - ".github/workflows/flixo-studio-ci.yml"
+  pull_request:
+    paths:
+      - "FLIXO-STUDIO/**"
+      - "FLIXO100/**"
+      - "FLIXO/**"
+      - ".github/workflows/flixo-studio-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FLIXO-STUDIO
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run FLIXO STUDIO test baseline
+        run: npm test
