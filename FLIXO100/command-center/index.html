@@ -1,128 +1,259 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>FLIXO Command Center</title>
+<title>FLIXO Command Center — Dashboard</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#19283d;--line:#293b53;--text:#f3f6fb;--muted:#9aabc0;--blue:#4b8cff;--green:#35c995;--amber:#f3b64b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#172d4d 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1120px;margin:auto;padding:24px 18px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#397cff,#7d5cff);display:grid;place-items:center;font-weight:900;font-size:17px}.eyebrow{color:#8fa6c5;font-size:11px;letter-spacing:.16em;font-weight:700}.brand h1{font-size:20px;margin:1px 0}.status{border:1px solid #67522a;color:#ffd27d;background:#302719;border-radius:999px;padding:6px 10px;font-size:12px;white-space:nowrap}
-.hero{margin:18px 0 20px}.hero h2{font-size:clamp(25px,5vw,38px);line-height:1.1;margin:0 0 9px}.hero p{color:var(--muted);margin:0;max-width:720px}
-.grid{display:grid;grid-template-columns:1.45fr .85fr;gap:16px}.panel{background:linear-gradient(180deg,rgba(25,40,61,.97),rgba(18,30,48,.97));border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 12px 35px #0002}.panel h3{margin:0 0 5px;font-size:17px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-label{display:block;font-size:13px;color:#cbd6e5;margin:13px 0 7px}textarea,select{width:100%;background:#0d1726;color:var(--text);border:1px solid #344a66;border-radius:12px;padding:13px;font:inherit;outline:none}textarea{min-height:132px;resize:vertical}textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4b8cff22}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:12px;padding:11px 16px;font-weight:700;font:inherit;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#263951;color:#e5eefb}.primary:disabled{opacity:.45;cursor:not-allowed}
-.notice{margin-top:14px;border:1px solid #5b4827;background:#2a2419;color:#f2d69e;padding:12px;border-radius:12px;font-size:13px}
-.preview{display:none;margin-top:15px;border:1px solid #35577c;background:#101f33;padding:14px;border-radius:13px}.preview.show{display:block}.preview strong{display:block;margin-bottom:5px}.preview p{margin:0;color:#c1cee0;font-size:13px;white-space:pre-wrap}
-.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0d1726;border:1px solid var(--line);border-radius:13px;padding:13px}.num{font-size:25px;font-weight:800}.caption{font-size:12px;color:var(--muted)}
-.agent{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-top:1px solid var(--line)}.agent:first-of-type{border-top:0}.avatar{width:36px;height:36px;border-radius:11px;background:#233e60;display:grid;place-items:center}.agent b{display:block;font-size:14px}.agent small{color:var(--muted)}.tag{display:inline-block;font-size:10px;border-radius:999px;padding:3px 7px;background:#24364b;color:#bfd3ec;margin-top:5px}
-.full{grid-column:1/-1}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step{background:#0d1726;border:1px solid var(--line);border-radius:13px;padding:13px}.step b{font-size:13px}.step p{font-size:12px;color:var(--muted);margin:5px 0 0}
-footer{color:#70839d;font-size:12px;text-align:center;margin-top:22px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.steps{grid-template-columns:1fr}.top{align-items:flex-start}.status{font-size:11px}}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#19283d;--line:#293b53;--text:#f3f6fb;--muted:#9aabc0;--blue:#4b8cff;--green:#35c995;--amber:#f3b64b;--red:#f0685a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 85% 0,#172d4d 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1180px;margin:auto;padding:22px 16px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#397cff,#7d5cff);display:grid;place-items:center;font-weight:900;font-size:17px}
+.eyebrow{color:#8fa6c5;font-size:11px;letter-spacing:.16em;font-weight:700}
+.brand h1{font-size:20px;margin:1px 0}
+.live{border:1px solid #2c6b52;color:#7ff0c2;background:#12301f;border-radius:999px;padding:6px 11px;font-size:12px;white-space:nowrap}
+.live.off{border-color:#6b3a2c;color:#ffb2a4;background:#301712}
+.btn{border:1px solid #344a66;background:#1b2c42;color:#e5eefb;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{white-space:nowrap;border:1px solid var(--line);background:#101c2c;color:#c3d1e3;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+nav.tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+section{scroll-margin-top:16px;margin-top:22px}
+section>h2{font-size:18px;margin:0 0 4px}
+section>p.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:linear-gradient(180deg,rgba(25,40,61,.97),rgba(18,30,48,.97));border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat .num{font-size:28px;font-weight:800}
+.stat .cap{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:linear-gradient(180deg,rgba(25,40,61,.97),rgba(18,30,48,.97));border:1px solid var(--line);border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:9px}
+.card h3{margin:0;font-size:15px}
+.badge{font-size:10px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:3px 8px;align-self:flex-start}
+.b-ready{background:#123a2b;color:#7ff0c2;border:1px solid #2c6b52}
+.b-prog{background:#3a2f13;color:#ffd27d;border:1px solid #67522a}
+.meta{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:#0d1726;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#397cff,#7d5cff)}
+.agentlist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.agent{display:flex;align-items:center;gap:11px;background:#0f1b2b;border:1px solid var(--line);border-radius:13px;padding:11px 12px}
+.avatar{width:34px;height:34px;border-radius:10px;background:#233e60;display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.agent b{display:block;font-size:13px}
+.agent small{color:var(--muted);font-size:11px}
+.chip{margin-left:auto;font-size:10px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.s-running,.s-ready,.s-deployed{background:#123a2b;color:#7ff0c2;border:1px solid #2c6b52}
+.s-failed{background:#3a1a17;color:#ffb2a4;border:1px solid #6b3a2c}
+.s-not_deployed,.s-none{background:#24364b;color:#bfd3ec;border:1px solid #344a66}
+.s-deploy_requested,.s-queued{background:#3a2f13;color:#ffd27d;border:1px solid #67522a}
+.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input,.toolbar select{background:#0d1726;color:var(--text);border:1px solid #344a66;border-radius:10px;padding:9px 12px;font:inherit}
+.empty{background:#0f1b2b;border:1px dashed #344a66;border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
+.fin{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.note{color:#8fa6c5;font-size:12px;margin-top:8px}
+footer{color:#70839d;font-size:12px;text-align:center;margin-top:28px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.agentlist{grid-template-columns:1fr}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.fin{grid-template-columns:1fr}.top{align-items:flex-start}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand"><div class="logo">FX</div><div><div class="eyebrow">FLIXO GROUP</div><h1>COMMAND CENTER</h1></div></div><div class="status">● Ожидает подключения API</div></header>
-<section class="hero"><h2>Твой командный центр</h2><p>Отдавай распоряжения, выбирай специалиста и проверяй план перед выполнением. Все внешние действия и расходы остаются под твоим контролем.</p></section>
-<div class="grid">
-<section class="panel">
-<h3>Новый приказ</h3><p class="sub">Сформулируй задачу обычным языком.</p>
-<label for="apiBase">Адрес API командного центра</label>
-<input id="apiBase" type="url" placeholder="https://твой-worker.workers.dev" autocomplete="url" style="width:100%;background:#0d1726;color:var(--text);border:1px solid #344a66;border-radius:12px;padding:13px;font:inherit">
-<label for="ownerToken">Секрет владельца (FLIXO_OWNER_TOKEN)</label>
-<input id="ownerToken" type="password" placeholder="Вставь секретный токен" autocomplete="off" style="width:100%;background:#0d1726;color:var(--text);border:1px solid #344a66;border-radius:12px;padding:13px;font:inherit">
-<label for="agent">Получатель приказа</label>
-<select id="agent"><option value="director">AI-директор — выберет специалиста</option></select>
-<label for="command">Текст приказа</label>
-<textarea id="command" maxlength="6000" placeholder="Например: Подготовь контент-план на 7 дней для небольшой кофейни в Бишкеке. Цель — привлечь посетителей в будние дни."></textarea>
-<div class="actions"><button class="primary" id="prepare">Отправить директору</button><button class="secondary" id="clear">Очистить</button></div>
-<div class="preview" id="preview" aria-live="polite"><strong id="previewTitle">Ответ AI-директора</strong><p id="previewText"></p><div class="actions"><button class="primary" id="approve" hidden>Подтвердить и выполнить</button></div><div class="notice" id="apiNotice">Для работы сначала разверни Worker и задай секреты по инструкции API-SETUP.md. Токен хранится только в памяти этой страницы.</div></div>
-</section>
-<aside class="panel">
-<h3>Состояние системы</h3><p class="sub">Текущий этап разработки</p>
-<div class="statgrid"><div class="stat"><div class="num">10</div><div class="caption">Пилотных ролей описано</div></div><div class="stat"><div class="num">2</div><div class="caption">Рабочих сценария подготовлено в коде</div></div><div class="stat"><div class="num">0</div><div class="caption">Подключённых AI-провайдеров</div></div><div class="stat"><div class="num">0</div><div class="caption">Подтверждённых платных заказов</div></div></div>
-<div class="notice">Показатели отражают состояние разработки, а не выручку.</div>
-</aside>
-<section class="panel">
-<h3>Команда управления и специалисты</h3><p class="sub">AI-директор координирует два пилотных сценария.</p>
-<div class="agent"><div class="avatar">🧭</div><div><b>AI Director</b><small>Разбирает твой приказ, предлагает исполнителя и готовит задачу на утверждение.</small><div class="tag">Модуль подготовлен · ждёт серверного подключения</div></div></div>
-<div class="agent"><div class="avatar">✍️</div><div><b>Social Media Content Planner</b><small>Контент-план на 7 дней, подписи, идеи публикаций.</small><div class="tag">Сценарий готов · ждёт AI-подключения</div></div></div>
-<div class="agent"><div class="avatar">🛍️</div><div><b>Product Description Writer</b><small>Названия и описания товаров на основе проверенных фактов.</small><div class="tag">Сценарий готов · ждёт AI-подключения</div></div></div>
-</section>
-<section class="panel">
-<h3>Контроль владельца</h3><p class="sub">Что требует твоего разрешения.</p>
-<div class="agent"><div class="avatar">✓</div><div><b>Черновики и планы</b><small>Можно готовить и проверять.</small></div></div>
-<div class="agent"><div class="avatar">🔒</div><div><b>Платежи и расходы</b><small>Только после твоего явного подтверждения.</small></div></div>
-<div class="agent"><div class="avatar">🔒</div><div><b>Публикации и сообщения клиентам</b><small>Не выполняются автоматически.</small></div></div>
-</section>
-<section class="panel full">
-<h3>Путь к запуску</h3><p class="sub">Панель управления — первый этап. Затем подключим исполнение приказов.</p>
-<div class="steps"><div class="step"><b>1. Интерфейс</b><p>Командный центр, выбор специалиста, проверка приказа.</p></div><div class="step"><b>2. Сервер и AI-мозг</b><p>Защищённый API, секреты провайдера, журнал заданий.</p></div><div class="step"><b>3. Подключение команды</b><p>AI-директор и два специалиста: тесты качества и первые реальные клиентские задачи.</p></div></div>
-</section>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">FX</div>
+      <div><div class="eyebrow">FLIXO GROUP</div><h1>COMMAND CENTER</h1></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="live" id="live">● Loading…</span>
+      <button class="btn" id="refresh">Refresh</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-target="overview" class="active">Overview</button>
+    <button data-target="projects">Projects</button>
+    <button data-target="agents">Agents</button>
+    <button data-target="clients">Clients</button>
+    <button data-target="orders">Orders</button>
+    <button data-target="finances">Finances</button>
+    <button data-target="reports">Reports</button>
+  </nav>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p class="sub">Live state of the 8-project launch, read from the FLIXO GROUP tracker.</p>
+    <div class="stats">
+      <div class="stat"><div class="num" id="s-projects">—</div><div class="cap">Projects</div></div>
+      <div class="stat"><div class="num" id="s-ready">—</div><div class="cap">Launch-ready</div></div>
+      <div class="stat"><div class="num" id="s-agents">—</div><div class="cap">Agents tracked</div></div>
+      <div class="stat"><div class="num" id="s-running">—</div><div class="cap">Running</div></div>
+    </div>
+    <p class="note" id="updated"></p>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <p class="sub">All 8 FLIXO GROUP projects. Progress = verified checks passed.</p>
+    <div class="cards" id="project-cards"></div>
+  </section>
+
+  <section id="agents">
+    <h2>Agents</h2>
+    <p class="sub">Project A/B agents and shared specialists. Status is the last recorded deployment state.</p>
+    <div class="toolbar">
+      <input id="agent-filter" placeholder="Filter by agent or project…" aria-label="Filter agents">
+      <select id="kind-filter" aria-label="Filter by kind">
+        <option value="all">All kinds</option>
+        <option value="project">Project agents</option>
+        <option value="specialist">Specialists</option>
+      </select>
+    </div>
+    <div class="agentlist" id="agent-list"></div>
+  </section>
+
+  <section id="clients">
+    <h2>Clients</h2>
+    <p class="sub">Customer records.</p>
+    <div class="empty" id="clients-box">No client records yet.</div>
+  </section>
+
+  <section id="orders">
+    <h2>Orders</h2>
+    <p class="sub">Orders and their status.</p>
+    <div class="empty" id="orders-box">No orders yet.</div>
+  </section>
+
+  <section id="finances">
+    <h2>Finances</h2>
+    <p class="sub">Verified figures only.</p>
+    <div class="fin">
+      <div class="stat"><div class="cap">Revenue</div><div class="num" id="f-rev">—</div></div>
+      <div class="stat"><div class="cap">Expenses</div><div class="num" id="f-exp">—</div></div>
+      <div class="stat"><div class="cap">Profit</div><div class="num" id="f-profit">—</div></div>
+    </div>
+    <p class="note" id="f-note"></p>
+  </section>
+
+  <section id="reports">
+    <h2>Reports</h2>
+    <p class="sub">Generated reports.</p>
+    <div class="empty" id="reports-box">No reports yet.</div>
+  </section>
+
+  <footer>FLIXO COMMAND CENTER · Dashboard · Data from flixo-group tracker · <span id="stamp"></span></footer>
 </div>
-<footer>FLIXO COMMAND CENTER · Prototype 0.3 · API-подключение настраивается владельцем</footer>
-</div>
+
 <script>
-let currentPlan=null;
-const command=document.getElementById("command");
-const preview=document.getElementById("preview");
-const previewText=document.getElementById("previewText");
-const previewTitle=document.getElementById("previewTitle");
-const approve=document.getElementById("approve");
-const apiNotice=document.getElementById("apiNotice");
-function config(){
- const base=document.getElementById("apiBase").value.trim().replace(/\/$/,"");
- const token=document.getElementById("ownerToken").value;
- if(!base||!token) throw new Error("Укажи адрес API и секретный токен владельца.");
- return {base,token};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+let DATA = null;
+
+function money(n, cur) {
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cur || "USD" }).format(Number(n) || 0); }
+  catch { return (Number(n) || 0) + " " + (cur || "USD"); }
 }
-async function api(path,payload){
- const {base,token}=config();
- const response=await fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(payload)});
- const data=await response.json().catch(()=>({error:"Сервер вернул не JSON."}));
- if(!response.ok) throw new Error(data.error||data.message||("HTTP "+response.status));
- return data;
+
+function statusChip(status) {
+  const s = String(status || "none").toLowerCase();
+  const cls = /^(running|ready|deployed)$/.test(s) ? "s-running"
+    : /^failed/.test(s) ? "s-failed"
+    : /^(deploy_requested|queued)$/.test(s) ? "s-deploy_requested"
+    : "s-not_deployed";
+  return '<span class="chip ' + cls + '">' + esc(status || "none") + "</span>";
 }
-document.getElementById("prepare").addEventListener("click",async()=>{
- const value=command.value.trim();
- if(!value){command.focus();return}
- preview.classList.add("show");approve.hidden=true;currentPlan=null;
- previewTitle.textContent="Отправляем приказ AI-директору…";previewText.textContent="Ждём ответ сервера.";
- try{
-  const result=await api("/api/command",{command:value,language:"ru"});
-  if(!result.ok) throw new Error(result.error||result.message||result.status||"Не удалось получить план.");
-  currentPlan=result.plan||null;
-  previewTitle.textContent="Предложение AI-директора";
-  previewText.textContent=JSON.stringify(currentPlan||result,null,2);
-  if(currentPlan && (currentPlan.specialistId==="pilot-002"||currentPlan.specialistId==="pilot-004") && currentPlan.taskBrief){
-    approve.hidden=false;
-    apiNotice.textContent="Проверь предложение. Нажатие «Подтвердить и выполнить» запустит выбранный сценарий и вернёт черновик на проверку.";
-  }else{
-    apiNotice.textContent="Директор не выбрал доступного специалиста. Уточни приказ; выполнение не запускалось.";
+
+function render() {
+  const d = DATA;
+  if (!d) return;
+  const s = d.summary || {};
+  $("#s-projects").textContent = s.projects_total ?? "—";
+  $("#s-ready").textContent = s.projects_launch_ready ?? "—";
+  $("#s-agents").textContent = s.agents_total ?? "—";
+  const by = s.agents_by_state || {};
+  $("#s-running").textContent = by.running || 0;
+
+  $("#project-cards").innerHTML = (d.projects || []).map((p) => {
+    const total = p.checks_total || 0;
+    const pct = total ? Math.round((p.checks_passed / total) * 100) : 0;
+    return '<div class="card">'
+      + '<h3>' + esc(p.name) + "</h3>"
+      + '<span class="badge ' + (p.launch_ready ? "b-ready" : "b-prog") + '">' + (p.launch_ready ? "LAUNCH READY" : "IN PROGRESS") + "</span>"
+      + '<div class="bar" aria-label="progress"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="meta">' + p.checks_passed + "/" + total + " checks · " + pct + "%</div>"
+      + '<div class="meta">Dir: ' + esc(p.workdir || "—") + "</div>"
+      + '<div class="meta">' + (p.blocker_count || 0) + " blockers</div>"
+      + "</div>";
+  }).join("") || '<div class="empty">No projects.</div>';
+
+  renderAgents();
+
+  const f = d.finances || {};
+  $("#f-rev").textContent = money(f.revenue, f.currency);
+  $("#f-exp").textContent = money(f.expenses, f.currency);
+  $("#f-profit").textContent = money(f.profit, f.currency);
+  const notes = d.data_notes || {};
+  $("#f-note").textContent = notes.finances || "";
+  $("#clients-box").textContent = (d.clients && d.clients.length) ? "" : (notes.clients || "No client records yet.");
+  $("#orders-box").textContent = (d.orders && d.orders.length) ? "" : (notes.orders || "No orders yet.");
+  $("#reports-box").textContent = (d.reports && d.reports.length) ? "" : (notes.reports || "No reports yet.");
+
+  const when = d.generated_at ? new Date(d.generated_at).toLocaleString() : "";
+  $("#updated").textContent = when ? "Updated " + when : "";
+  $("#stamp").textContent = when;
+}
+
+function renderAgents() {
+  const q = ($("#agent-filter").value || "").toLowerCase();
+  const kind = $("#kind-filter").value;
+  const list = ((DATA && DATA.agents) || []).filter((a) => {
+    if (kind !== "all" && a.kind !== kind) return false;
+    if (!q) return true;
+    return (a.id + " " + (a.project || "") + " " + (a.name || "")).toLowerCase().includes(q);
+  });
+  $("#agent-list").innerHTML = list.map((a) => {
+    const label = a.name || a.id;
+    const sub = a.kind === "specialist" ? "Shared specialist" : (a.project + " · role " + (a.role || "?"));
+    const link = a.ui ? ' <a href="' + esc(a.ui) + '" target="_blank" rel="noopener">open ↗</a>' : "";
+    return '<div class="agent"><div class="avatar">' + (a.kind === "specialist" ? "★" : "◆") + "</div>"
+      + "<div><b>" + esc(label) + "</b><small>" + esc(sub) + link + "</small></div>"
+      + statusChip(a.status) + "</div>";
+  }).join("") || '<div class="empty">No agents match.</div>';
+}
+
+async function load() {
+  const live = $("#live");
+  live.textContent = "● Loading…";
+  live.classList.remove("off");
+  try {
+    const res = await fetch("/api/group/status", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    DATA = await res.json();
+    render();
+    live.textContent = "● Live";
+  } catch (err) {
+    live.textContent = "● API unavailable";
+    live.classList.add("off");
+    $("#project-cards").innerHTML = '<div class="empty">Could not load status: ' + esc(err.message) + "</div>";
   }
- }catch(error){
-  previewTitle.textContent="Не удалось обработать приказ";
-  previewText.textContent=error.message;
-  apiNotice.textContent="Проверь адрес Worker, секреты, токен владельца и настройки доступа.";
- }
+}
+
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-target]");
+  if (!b) return;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.remove("active"));
+  b.classList.add("active");
+  const sec = document.getElementById(b.dataset.target);
+  if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
 });
-approve.addEventListener("click",async()=>{
- if(!currentPlan)return;
- approve.disabled=true;previewTitle.textContent="Выполняем утверждённое задание…";
- try{
-  const result=await api("/api/execute",{approval:true,specialistId:currentPlan.specialistId,brief:currentPlan.taskBrief,language:"ru"});
-  previewTitle.textContent="Результат специалиста — проверь перед использованием";
-  previewText.textContent=JSON.stringify(result,null,2);
-  apiNotice.textContent="Результат создан. Он не опубликован и не отправлен клиентам.";
-  approve.hidden=true;
- }catch(error){
-  previewTitle.textContent="Ошибка выполнения";
-  previewText.textContent=error.message;
- }finally{approve.disabled=false}
-});
-document.getElementById("clear").addEventListener("click",()=>{command.value="";preview.classList.remove("show");currentPlan=null;approve.hidden=true;command.focus()});
+$("#refresh").addEventListener("click", load);
+$("#agent-filter").addEventListener("input", renderAgents);
+$("#kind-filter").addEventListener("change", renderAgents);
+load();
+setInterval(load, 30000);
 </script>
 </body>
 </html>

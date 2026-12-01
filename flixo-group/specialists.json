@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "note": "8 shared specialist agents, one each, serving all 8 projects. They own cross-cutting platform areas (not project directories) to avoid conflicting with the 16 project A/B agents.",
+  "monorepo": "minijoy-studio/minijoy-ai",
+  "agents": [
+    {"id": "specialist-architect", "name": "AI Architect", "role": "Architecture and system design across all 8 projects", "workdir": "platform/architecture/", "branch": "agent/specialist-architect", "status": "not_deployed",
+     "first_task": "Write concise architecture decision records (ADRs) for the shared monorepo: module boundaries per project, the FLIXO CORE -> COMMAND CENTER dependency, and a shared provider-adapter contract. Do not edit project directories."},
+    {"id": "specialist-backend", "name": "Backend/API Engineer", "role": "Shared backend and API engineering patterns", "workdir": "platform/backend/", "branch": "agent/specialist-backend", "status": "not_deployed",
+     "first_task": "Extract reusable server-side helpers (JSON body limits, validation, safe error responses) into platform/backend/ with tests, usable by project servers. Do not modify project directories; propose adoption instead."},
+    {"id": "specialist-frontend", "name": "Frontend Engineer", "role": "Shared frontend components and design system", "workdir": "platform/frontend/", "branch": "agent/specialist-frontend", "status": "not_deployed",
+     "first_task": "Create a minimal shared design system (tokens + a couple of components) and a demo page under platform/frontend/ with a test. Reuse, do not copy, project UI code."},
+    {"id": "specialist-ai-integration", "name": "AI Integration Engineer", "role": "Model/provider integration adapters shared by all projects", "workdir": "platform/ai-integration/", "branch": "agent/specialist-ai-integration", "status": "not_deployed",
+     "first_task": "Build a provider-agnostic adapter interface (chat/completion) with an injectable fake for tests, so FLIXO CORE, BUSINESS, LOCALIZE and STUDIO can share one contract. No real API keys."},
+    {"id": "specialist-devops", "name": "DevOps Engineer", "role": "CI/CD, test automation, and build tooling", "workdir": ".github/workflows/", "branch": "agent/specialist-devops", "status": "not_deployed",
+     "first_task": "Add a monorepo CI workflow that runs each project's tests (node --test) and fails clearly. Do not add deploy steps or require secrets. Do not edit project directories."},
+    {"id": "specialist-qa", "name": "QA/Testing Engineer", "role": "Cross-project test strategy and harness", "workdir": "platform/qa/", "branch": "agent/specialist-qa", "status": "not_deployed",
+     "first_task": "Create a shared test harness and a coverage checklist per project under platform/qa/. Report which projects have tests and which do not. Do not edit project tests."},
+    {"id": "specialist-security", "name": "Security Engineer", "role": "Security review across all projects", "workdir": "platform/security/", "branch": "agent/specialist-security", "status": "not_deployed",
+     "first_task": "Produce a security findings report for the existing code (secret handling, CORS, auth, SSRF, rate limits) with severity and exact file/line evidence. Do not modify project code; file issues."},
+    {"id": "specialist-integration-manager", "name": "Integration Manager", "role": "Coordination of the 16 project agents and cross-project requests", "workdir": "platform/coordination/", "branch": "agent/specialist-integration-manager", "status": "not_deployed",
+     "first_task": "Create a coordination board under platform/coordination/ tracking each project's A/B status, blockers, and cross-project requests. Define the merge protocol (branch -> PR -> review -> tests). Do not edit project code."}
+  ]
+}
