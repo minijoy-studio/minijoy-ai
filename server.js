@@ -32,14 +32,99 @@ function send(res, status, body, contentType = "application/json; charset=utf-8"
   res.end(body);
 }
 
+async function readJsonFile(rel, fallback) {
+  try {
+    return JSON.parse(await readFile(resolve(ROOT, rel), "utf8"));
+  } catch {
+    return fallback;
+  }
+}
+
+// Aggregates the FLIXO GROUP tracker into one dashboard payload. Every value
+// is read from recorded state; empty datasets stay empty instead of invented.
+async function groupStatus() {
+  const [projectsDoc, agentsDoc, specDoc, depDoc] = await Promise.all([
+    readJsonFile("flixo-group/projects.json", { projects: [] }),
+    readJsonFile("flixo-group/agents.json", { agents: [] }),
+    readJsonFile("flixo-group/specialists.json", { agents: [] }),
+    readJsonFile("flixo-group/deployments.json", { deployments: [] }),
+  ]);
+  const depBy = {};
+  for (const d of depDoc.deployments || []) depBy[d.agent] = d;
+
+  const agents = [];
+  for (const a of agentsDoc.agents || []) {
+    const d = depBy[a.id] || {};
+    agents.push({
+      id: a.id, project: a.project, kind: "project", role: a.role,
+      status: d.state || a.status || "not_deployed",
+      conversation_id: d.conversation_id || null, ui: d.ui || null,
+    });
+  }
+  for (const a of specDoc.agents || []) {
+    const d = depBy[a.id] || {};
+    agents.push({
+      id: a.id, project: "shared", kind: "specialist", name: a.name,
+      status: d.state || a.status || "not_deployed",
+      conversation_id: d.conversation_id || null, ui: d.ui || null,
+    });
+  }
+
+  const counts = {};
+  for (const r of agents) counts[r.status] = (counts[r.status] || 0) + 1;
+
+  const projects = (projectsDoc.projects || []).map((p) => {
+    const v = p.verified || {};
+    const bools = Object.values(v).filter((x) => typeof x === "boolean");
+    return {
+      id: p.id, name: p.name, repo: p.repo || null, workdir: p.workdir || null,
+      launch_ready: Boolean(p.launch_ready),
+      blocker_count: (p.blockers || []).length,
+      checks_passed: bools.filter(Boolean).length,
+      checks_total: bools.length,
+    };
+  });
+
+  return {
+    generated_at: new Date().toISOString(),
+    summary: {
+      projects_total: projects.length,
+      projects_launch_ready: projects.filter((p) => p.launch_ready).length,
+      agents_total: agents.length,
+      agents_by_state: counts,
+    },
+    projects,
+    agents,
+    clients: [],
+    orders: [],
+    finances: { currency: "USD", revenue: 0, expenses: 0, profit: 0 },
+    reports: [],
+    data_notes: {
+      clients: "No client records exist yet.",
+      orders: "No order records exist yet.",
+      finances: "No payment provider is connected; all figures are zero by fact, not estimate.",
+      reports: "No generated reports yet.",
+    },
+  };
+}
+
 const server = createServer(async (req, res) => {
   try {
     const host = req.headers.host || "localhost";
     const url = new URL(req.url || "/", `http://${host}`);
 
-    if (req.method === "GET" && url.pathname === "/") {
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/dashboard" || url.pathname === "/dashboard/")) {
+      const html = await readFile(resolve(ROOT, "FLIXO100/command-center/index.html"));
+      return send(res, 200, html, "text/html; charset=utf-8");
+    }
+
+    if (req.method === "GET" && url.pathname === "/minijoy") {
       const html = await readFile(resolve(ROOT, "index.html"));
       return send(res, 200, html, "text/html; charset=utf-8");
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/group/status") {
+      return send(res, 200, JSON.stringify(await groupStatus()));
     }
 
     if (req.method === "GET" && url.pathname.startsWith("/videos/")) {

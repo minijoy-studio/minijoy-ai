@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "group": "FLIXO GROUP",
+  "mission_deadline_days": 10,
+  "generated_at": "2026-12-01",
+  "note": "Only facts verified by inspection are recorded as true. 'null' means not verified, never assume working.",
+  "projects": [
+    {
+      "id": "minijoy-ai",
+      "name": "MINIJOY AI",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": "repository root (this repo)",
+      "verified": {
+        "backend_worker": true,
+        "tests_passing": "7/7",
+        "local_health_endpoint": true,
+        "deployed_cloudflare": false,
+        "worker_secrets_configured": null,
+        "live_video_generation": null,
+        "production_frontend": false,
+        "user_authentication": false,
+        "payments": false,
+        "database": false,
+        "rate_limiting": false
+      },
+      "evidence": [
+        "npm test -> 7 passing, 0 failing",
+        "node server.js -> GET /health returns {ok:true,service:MINIJOY API,version:1.1.0}",
+        "worker.js implements fal.ai PixVerse V6 queue submit/status/result with SSRF host check",
+        "No Cloudflare credentials present in this environment; deploy.yml has never run against real secrets"
+      ],
+      "blockers": [
+        "No CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID to deploy the Worker",
+        "FAL_API_KEY and MINIJOY_API_SECRET not verified present in Cloudflare",
+        "No live fal.ai generation has ever been observed",
+        "No end-user authentication: server.js injects the shared secret for any caller reaching /api/*",
+        "Wildcard CORS (access-control-allow-origin: *) on the API",
+        "No payments, quotas, database, or customer-facing production frontend"
+      ],
+      "launch_ready": false,
+      "workdir": ".",
+      "mapped_artifacts": [
+        "worker.js",
+        "server.js",
+        "index.html",
+        "agents/",
+        "MINIJOY/",
+        "PHONE-AI/"
+      ],
+      "monorepo": true
+    },
+    {
+      "id": "flixo-ai",
+      "name": "FLIXO AI",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": "minijoy-ai/FLIXO/ (landing-page prototype + film-pipeline.js)",
+      "verified": {
+        "dedicated_repository": false,
+        "backend": false,
+        "auth": false,
+        "payments": false,
+        "deployed": false
+      },
+      "evidence": [
+        "FLIXO/README.md: 'frontend prototype'; live AI rendering, auth, payments not connected",
+        "No repository named flixo-ai exists on the minijoy-studio account"
+      ],
+      "blockers": [
+        "Project repository does not exist",
+        "No backend, authentication, or payment integration"
+      ],
+      "launch_ready": false,
+      "workdir": "FLIXO/",
+      "mapped_artifacts": [
+        "FLIXO/api.js",
+        "FLIXO/film-pipeline.js",
+        "FLIXO/index.html"
+      ],
+      "monorepo": true
+    },
+    {
+      "id": "flixo-ai-repair",
+      "name": "FLIXO AI REPAIR",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": "minijoy-ai/FLIXO-MASTER/ (repair/home-services marketplace spec)",
+      "verified": {
+        "dedicated_repository": false,
+        "backend": false,
+        "directory_of_professionals": false,
+        "auth": false,
+        "payments": false,
+        "deployed": false
+      },
+      "evidence": [
+        "FLIXO-MASTER/README.md: 'Planning foundation only. No customer-facing service... is live yet.'"
+      ],
+      "blockers": [
+        "Project repository does not exist",
+        "No code beyond a product specification"
+      ],
+      "launch_ready": false,
+      "workdir": "FLIXO-MASTER/",
+      "mapped_artifacts": [
+        "FLIXO-MASTER/README.md"
+      ],
+      "monorepo": true
+    },
+    {
+      "id": "flixo-core-ai",
+      "name": "FLIXO CORE AI",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": "minijoy-ai/FLIXO100/ (1000-role registry + keyword router prototype)",
+      "verified": {
+        "dedicated_repository": false,
+        "backend": false,
+        "model_integration": false,
+        "deployed": false
+      },
+      "evidence": [
+        "FLIXO100/README.md: entries are 'role definitions only', router 'does not call an AI model'"
+      ],
+      "blockers": [
+        "Project repository does not exist",
+        "No model provider integration; router is keyword-only"
+      ],
+      "launch_ready": false,
+      "workdir": "FLIXO100/",
+      "mapped_artifacts": [
+        "FLIXO100/router.js",
+        "FLIXO100/brain.js",
+        "FLIXO100/specialists.js",
+        "FLIXO100/director.js",
+        "FLIXO100/agents.json",
+        "FLIXO100/directions-100.json",
+        "FLIXO100/pilot-10-agents.json"
+      ],
+      "monorepo": true
+    },
+    {
+      "id": "flixo-command-center",
+      "name": "FLIXO COMMAND CENTER",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": "minijoy-ai/FLIXO100/command-center/ (worker + index.html prototype)",
+      "verified": {
+        "dedicated_repository": false,
+        "backend": false,
+        "deployed": false
+      },
+      "evidence": [
+        "FLIXO100/command-center/ contains a worker.js, index.html, wrangler.toml prototype",
+        "Not deployed; no verified runtime"
+      ],
+      "blockers": [
+        "Project repository does not exist",
+        "Prototype not deployed or tested live"
+      ],
+      "launch_ready": false,
+      "workdir": "FLIXO100/command-center/",
+      "mapped_artifacts": [
+        "FLIXO100/command-center/worker.js",
+        "FLIXO100/command-center/index.html"
+      ],
+      "monorepo": true
+    },
+    {
+      "id": "flixo-ai-studio",
+      "name": "FLIXO AI STUDIO",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": null,
+      "verified": {
+        "dedicated_repository": false,
+        "backend": false,
+        "deployed": false
+      },
+      "evidence": [
+        "No repository and no source artifacts found anywhere in the workspace or on GitHub"
+      ],
+      "blockers": [
+        "Project repository does not exist",
+        "No source code of any kind"
+      ],
+      "launch_ready": false,
+      "workdir": "FLIXO-STUDIO/",
+      "mapped_artifacts": [],
+      "monorepo": true
+    },
+    {
+      "id": "flixo-business-ai",
+      "name": "FLIXO BUSINESS AI",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": "minijoy-ai/MINIJOY/brain.md (business operating-loop spec)",
+      "verified": {
+        "dedicated_repository": false,
+        "backend": false,
+        "deployed": false
+      },
+      "evidence": [
+        "MINIJOY/brain.md is 'specification only; does not deploy or activate an AI model'"
+      ],
+      "blockers": [
+        "Project repository does not exist",
+        "No code beyond a business specification"
+      ],
+      "launch_ready": false,
+      "workdir": "FLIXO-BUSINESS/",
+      "mapped_artifacts": [
+        "MINIJOY/brain.md",
+        "FLIXO100/pilot-10-agents.json"
+      ],
+      "monorepo": true
+    },
+    {
+      "id": "flixo-ai-localize",
+      "name": "FLIXO AI LOCALIZE",
+      "repo": "minijoy-studio/minijoy-ai",
+      "repo_exists": true,
+      "closest_artifact": "minijoy-ai/FLIXO100/ (Translation & Localization role definitions)",
+      "verified": {
+        "dedicated_repository": false,
+        "backend": false,
+        "deployed": false
+      },
+      "evidence": [
+        "Only translation/localization role blueprints exist; no localization service code"
+      ],
+      "blockers": [
+        "Project repository does not exist",
+        "No localization engine or model integration"
+      ],
+      "launch_ready": false,
+      "workdir": "FLIXO-LOCALIZE/",
+      "mapped_artifacts": [
+        "FLIXO100/agents.json"
+      ],
+      "monorepo": true
+    }
+  ],
+  "last_checked": "2026-12-01T09:01:41Z",
+  "layout": "Single monorepo: minijoy-studio/minijoy-ai. Each project owns one working directory."
+}
