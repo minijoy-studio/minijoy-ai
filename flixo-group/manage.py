@@ -203,17 +203,23 @@ def status():
 # deploy
 # --------------------------------------------------------------------------
 def build_prompt(project, agent):
+    artifacts = agent.get("artifacts") or []
+    art = ("\nExisting code in your scope: " + ", ".join(artifacts)) if artifacts else ""
     return (
         f"You are {agent['id']}, the {agent['role']} agent for FLIXO GROUP project "
-        f"'{project['name']}' ({agent['id'].rsplit('-', 1)[0]}).\n\n"
+        f"'{project['name']}'.\n\n"
+        f"This is a MONOREPO: {agent['repo']}. All 8 projects share this one repository.\n"
+        f"Your scope directory is: {agent['workdir']} (work only inside it).{art}\n\n"
         f"Role A = architecture, coding, features, APIs, integrations, implementation.\n"
         f"Role B = parallel development, code review, testing, debugging, security, QA.\n\n"
         f"Hard rules:\n"
-        f"- Work only on repository {agent.get('repo')} on branch {agent.get('branch') or 'main'}. "
-        f"Never push to main; open a pull request.\n"
+        f"- Create and work on branch {agent.get('branch') or 'main'}. Never push to main; open a pull request.\n"
+        f"- Edit only files inside your scope directory ({agent['workdir']}). If you need a change "
+        f"in another project's files, report it as a cross-project request instead of editing it.\n"
         f"- Inspect existing code before changing it. Preserve working code.\n"
         f"- Run tests and paste real output. Never report unrun tests as passing.\n"
         f"- Never expose secrets. Do not deploy to production without explicit human approval.\n"
+        f"- Do not request payment or deployment credentials; use injectable/mock providers in tests.\n"
         f"- If a prerequisite is missing, report it as a blocker instead of pretending success.\n\n"
         f"First task: {agent['first_task']}\n\n"
         f"When done, post a short PR-style summary: what changed, test evidence, and remaining blockers."

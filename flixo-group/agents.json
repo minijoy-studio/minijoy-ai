@@ -1,155 +1,236 @@
 {
-  "schema_version": 1,
-  "note": "Deployment blueprint for 16 agents (2 per project). status is 'not_deployed' until manage.py deploy --execute creates a conversation AND work is verified. A conversation existing is NOT the same as an agent having produced verified work.",
+  "schema_version": 2,
+  "note": "16 agents (2 per project) in ONE monorepo: minijoy-studio/minijoy-ai. Each agent is confined to its project working directory and its own branch. 'deployed' means a running conversation was verified; it does NOT mean the work is finished.",
+  "monorepo": "minijoy-studio/minijoy-ai",
   "roles": {
     "A": "Architecture, coding, features, APIs, integrations, implementation",
     "B": "Parallel development, code review, testing, debugging, security checks, QA"
   },
-  "coordination_rule": "A and B on the same project must use separate branches (agent/<project>-a and agent/<project>-b) and must never push to main. B reviews A's PRs; A resolves B's findings. Merge only with passing tests.",
+  "coordination_rule": "Same-project A and B use separate branches agent/<project>-a and agent/<project>-b, never push to main, and open PRs. B reviews A; A resolves B's findings. Confine edits to your own project working directory. To change another project's code, request it from that project's agent. Merge only with passing tests.",
   "agents": [
     {
       "id": "minijoy-ai-A",
       "project": "minijoy-ai",
       "role": "A",
       "repo": "minijoy-studio/minijoy-ai",
+      "workdir": ".",
       "branch": "agent/minijoy-ai-a",
       "status": "deployed",
-      "first_task": "Add end-user authentication to the Worker and replace wildcard CORS with exact production origins; keep the 7 existing tests passing and add auth tests."
+      "artifacts": [
+        "worker.js",
+        "server.js",
+        "index.html",
+        "agents/",
+        "MINIJOY/",
+        "PHONE-AI/"
+      ],
+      "first_task": "Own the repo root. Add end-user authentication to the Worker/server and replace wildcard CORS with exact origins; keep the existing 7 tests passing and add auth tests."
     },
     {
       "id": "minijoy-ai-B",
       "project": "minijoy-ai",
       "role": "B",
       "repo": "minijoy-studio/minijoy-ai",
+      "workdir": ".",
       "branch": "agent/minijoy-ai-b",
       "status": "deployed",
+      "artifacts": [
+        "worker.js",
+        "server.js",
+        "test/"
+      ],
       "first_task": "Security review of worker.js and server.js (secret injection, CORS, SSRF, rate limits); write failing tests that prove each issue, then verify A's fixes."
     },
     {
       "id": "flixo-ai-A",
       "project": "flixo-ai",
       "role": "A",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Create the project from minijoy-ai/FLIXO prototype with a real backend; connect to authenticated generation API."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO/",
+      "branch": "agent/flixo-ai-a",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO/api.js",
+        "FLIXO/film-pipeline.js",
+        "FLIXO/index.html"
+      ],
+      "first_task": "Wire FLIXO/api.js (handleFlixoRequest) into a runnable server, add tests for film-pipeline.js createFilmPlan/buildScenePrompt, and connect the landing page to the API. Do not touch repo root files owned by MINIJOY."
     },
     {
       "id": "flixo-ai-B",
       "project": "flixo-ai",
       "role": "B",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Set up test/CI scaffolding and review A's implementation."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO/",
+      "branch": "agent/flixo-ai-b",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO/api.js",
+        "FLIXO/film-pipeline.js"
+      ],
+      "first_task": "Add a test suite for the FLIXO API boundary (validation, 400/413 paths) and review A's server wiring."
     },
     {
       "id": "flixo-ai-repair-A",
       "project": "flixo-ai-repair",
       "role": "A",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Implement customer request form + triage from FLIXO-MASTER spec."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-MASTER/",
+      "branch": "agent/flixo-ai-repair-a",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO-MASTER/README.md"
+      ],
+      "first_task": "Build the customer service-request intake flow from the FLIXO-MASTER spec (categories, description, location, preferred time) with server-side validation and tests. Keep everything inside FLIXO-MASTER/."
     },
     {
       "id": "flixo-ai-repair-B",
       "project": "flixo-ai-repair",
       "role": "B",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Test intake flow, review data-handling and privacy."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-MASTER/",
+      "branch": "agent/flixo-ai-repair-b",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO-MASTER/README.md"
+      ],
+      "first_task": "Write intake tests (valid/invalid payloads, safety-flag escalation) and review A's implementation for privacy/data-handling issues."
     },
     {
       "id": "flixo-core-ai-A",
       "project": "flixo-core-ai",
       "role": "A",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Build a central dispatcher backed by a real model provider."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO100/",
+      "branch": "agent/flixo-core-ai-a",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO100/router.js",
+        "FLIXO100/brain.js",
+        "FLIXO100/specialists.js",
+        "FLIXO100/director.js",
+        "FLIXO100/agents.json",
+        "FLIXO100/directions-100.json",
+        "FLIXO100/pilot-10-agents.json"
+      ],
+      "first_task": "Harden the core: add tests for router.js routeTask and director.js planOwnerCommand (mock the model adapter in brain.js), then make the model config injectable for testing. Keep changes inside FLIXO100/ (not command-center)."
     },
     {
       "id": "flixo-core-ai-B",
       "project": "flixo-core-ai",
       "role": "B",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Cost/usage-limit tests and routing correctness review."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO100/",
+      "branch": "agent/flixo-core-ai-b",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO100/router.js",
+        "FLIXO100/brain.js",
+        "FLIXO100/director.js"
+      ],
+      "first_task": "Audit brain.js/specialists.js for secret handling and prompt-injection risks; add regression tests and verify A's injection refactor."
     },
     {
       "id": "flixo-command-center-A",
       "project": "flixo-command-center",
       "role": "A",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Harden and deploy FLIXO100/command-center prototype."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO100/command-center/",
+      "branch": "agent/flixo-command-center-a",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO100/command-center/worker.js",
+        "FLIXO100/command-center/index.html"
+      ],
+      "first_task": "Add tests for command-center/worker.js (owner-token auth, /api/health config reporting, CORS allow-list) using mocked requests. Treat ../director.js as read-only external code."
     },
     {
       "id": "flixo-command-center-B",
       "project": "flixo-command-center",
       "role": "B",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Auth/security review of command center endpoints."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO100/command-center/",
+      "branch": "agent/flixo-command-center-b",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO100/command-center/worker.js"
+      ],
+      "first_task": "Security review: verify owner-token enforcement, that /api/health leaks no secrets, and CORS is exact-origin. Report issues A must fix."
     },
     {
       "id": "flixo-ai-studio-A",
       "project": "flixo-ai-studio",
       "role": "A",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Scaffold project and define MVP (no source exists)."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-STUDIO/",
+      "branch": "agent/flixo-ai-studio-a",
+      "status": "deploy_requested",
+      "artifacts": [],
+      "first_task": "Scaffold FLIXO-STUDIO/ from scratch: define the MVP (creation studio UI + API), create package structure, a health endpoint, and a first test. Reuse FLIXO/film-pipeline.js concepts by import, do not copy."
     },
     {
       "id": "flixo-ai-studio-B",
       "project": "flixo-ai-studio",
       "role": "B",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Create test/CI baseline and review scaffold."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-STUDIO/",
+      "branch": "agent/flixo-ai-studio-b",
+      "status": "deploy_requested",
+      "artifacts": [],
+      "first_task": "Establish the test/CI baseline for FLIXO-STUDIO/ and review A's scaffold for structure and security."
     },
     {
       "id": "flixo-business-ai-A",
       "project": "flixo-business-ai",
       "role": "A",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Implement business operating-loop from MINIJOY/brain.md as a service."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-BUSINESS/",
+      "branch": "agent/flixo-business-ai-a",
+      "status": "deploy_requested",
+      "artifacts": [
+        "MINIJOY/brain.md",
+        "FLIXO100/pilot-10-agents.json"
+      ],
+      "first_task": "Implement the business operating-loop from MINIJOY/brain.md as a service in FLIXO-BUSINESS/ (unit-economics calculator + approval gates), with tests. Never implement autonomous spending."
     },
     {
       "id": "flixo-business-ai-B",
       "project": "flixo-business-ai",
       "role": "B",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Test finance/approval gates; verify no autonomous spending paths."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-BUSINESS/",
+      "branch": "agent/flixo-business-ai-b",
+      "status": "deploy_requested",
+      "artifacts": [
+        "MINIJOY/brain.md"
+      ],
+      "first_task": "Test the finance/approval gates and prove there is no code path that spends money or acts externally without approval."
     },
     {
       "id": "flixo-ai-localize-A",
       "project": "flixo-ai-localize",
       "role": "A",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Build localization service (EN/RU/KY) with a real model provider."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-LOCALIZE/",
+      "branch": "agent/flixo-ai-localize-a",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO100/agents.json"
+      ],
+      "first_task": "Build the EN/RU/KY localization service in FLIXO-LOCALIZE/ with an injectable model adapter (reuse brain.js pattern) and tests using a fake provider."
     },
     {
       "id": "flixo-ai-localize-B",
       "project": "flixo-ai-localize",
       "role": "B",
-      "repo": null,
-      "branch": null,
-      "status": "blocked_no_repo",
-      "first_task": "Quality/regression tests for translations and review."
+      "repo": "minijoy-studio/minijoy-ai",
+      "workdir": "FLIXO-LOCALIZE/",
+      "branch": "agent/flixo-ai-localize-b",
+      "status": "deploy_requested",
+      "artifacts": [
+        "FLIXO100/agents.json"
+      ],
+      "first_task": "Create translation-quality regression fixtures and review A's provider abstraction for secret safety."
     }
   ]
 }

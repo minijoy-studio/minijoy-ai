@@ -19,6 +19,152 @@
       "http_status": 200,
       "state": "running",
       "ui": "https://app.all-hands.dev/canvas/conversations/9482d8d45eb9474caeaad7937145335e"
+    },
+    {
+      "time": "2026-12-01T09:01:51Z",
+      "agent": "flixo-ai-A",
+      "project": "flixo-ai",
+      "conversation_id": "862a9ceed534495bbf83981c1214b0f5",
+      "start_task_id": "88179338f68449f4a537b1977028443f",
+      "http_status": 200,
+      "state": "ready",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 7i4ObQHDCKbPZXBBtVIDF4)",
+      "ui": "https://app.all-hands.dev/canvas/conversations/862a9ceed534495bbf83981c1214b0f5"
+    },
+    {
+      "time": "2026-12-01T09:01:54Z",
+      "agent": "flixo-ai-B",
+      "project": "flixo-ai",
+      "conversation_id": "0f22bf05b4054bdebed3581e8731f418",
+      "start_task_id": "d133ab9a9b6349c2a1f350fc32fa825d",
+      "http_status": 200,
+      "state": "ready",
+      "ui": "https://app.all-hands.dev/canvas/conversations/0f22bf05b4054bdebed3581e8731f418"
+    },
+    {
+      "time": "2026-12-01T09:01:56Z",
+      "agent": "flixo-ai-repair-A",
+      "project": "flixo-ai-repair",
+      "conversation_id": "38fd1646268e47579d859cb7762af71b",
+      "start_task_id": "e184f9b89c3d43bc816e939bbc717de1",
+      "http_status": 200,
+      "state": "ready",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: P1M6tZzV8SwiwOIP7b0SF)",
+      "ui": "https://app.all-hands.dev/canvas/conversations/38fd1646268e47579d859cb7762af71b"
+    },
+    {
+      "time": "2026-12-01T09:01:57Z",
+      "agent": "flixo-ai-repair-B",
+      "project": "flixo-ai-repair",
+      "conversation_id": "1169fafd253b4569a77d7ecc84157a6e",
+      "start_task_id": "6211b7fde6964393a4c95b0cb3e919e7",
+      "http_status": 200,
+      "state": "ready",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: CbfKd7MtSwQTKDvc1RtB2)",
+      "ui": "https://app.all-hands.dev/canvas/conversations/1169fafd253b4569a77d7ecc84157a6e"
+    },
+    {
+      "time": "2026-12-01T09:01:59Z",
+      "agent": "flixo-core-ai-A",
+      "project": "flixo-core-ai",
+      "conversation_id": "8665fc7509d64bb386e00a68b3500d87",
+      "start_task_id": "b630627a208a41bfa9125219b1572162",
+      "http_status": 200,
+      "state": "ready",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 6lRGv26kYBaMk10WywV0vY)",
+      "ui": "https://app.all-hands.dev/canvas/conversations/8665fc7509d64bb386e00a68b3500d87"
+    },
+    {
+      "time": "2026-12-01T09:02:04Z",
+      "agent": "flixo-core-ai-B",
+      "project": "flixo-core-ai",
+      "conversation_id": "94e0ab7019f6467898520685e335534f",
+      "start_task_id": "8f7e12edc7a04578a774edaefa44c08d",
+      "http_status": 200,
+      "state": "ready",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 2DNPB6ymoVZCysf052IcOG)",
+      "ui": "https://app.all-hands.dev/canvas/conversations/94e0ab7019f6467898520685e335534f"
+    },
+    {
+      "time": "2026-12-01T09:02:08Z",
+      "agent": "flixo-command-center-A",
+      "project": "flixo-command-center",
+      "conversation_id": "a9c724aea91048778e5533035611a465",
+      "start_task_id": "5fc45063c17040a4bce362ddd1109ab0",
+      "http_status": 200,
+      "state": "ready",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 5VoBI1JCVnqhw1g7b3iKvV)",
+      "ui": "https://app.all-hands.dev/canvas/conversations/a9c724aea91048778e5533035611a465"
+    },
+    {
+      "time": "2026-12-01T09:02:12Z",
+      "agent": "flixo-command-center-B",
+      "project": "flixo-command-center",
+      "conversation_id": "f1fec419363d4df8bd6c24eeecdd7aea",
+      "start_task_id": "f1fec419363d4df8bd6c24eeecdd7aea",
+      "http_status": 200,
+      "state": "failed_ERROR",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 3IWH16fZpB5JLDtziVdl4W)"
+    },
+    {
+      "time": "2026-12-01T09:02:12Z",
+      "agent": "flixo-ai-studio-A",
+      "project": "flixo-ai-studio",
+      "conversation_id": "2b4685182d0b43ca916206e54657eea1",
+      "start_task_id": "2b4685182d0b43ca916206e54657eea1",
+      "http_status": 200,
+      "state": "failed_ERROR",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 5BeI4kXbfDxv93OJE2hhTS)"
+    },
+    {
+      "time": "2026-12-01T09:02:12Z",
+      "agent": "flixo-ai-studio-B",
+      "project": "flixo-ai-studio",
+      "conversation_id": "35fe1484bdcb4cf8b0a86a574c60c4e2",
+      "start_task_id": "35fe1484bdcb4cf8b0a86a574c60c4e2",
+      "http_status": 200,
+      "state": "failed_ERROR",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 2dXaRGRmaRkIZMaUQL2KQQ)"
+    },
+    {
+      "time": "2026-12-01T09:02:21Z",
+      "agent": "flixo-business-ai-A",
+      "project": "flixo-business-ai",
+      "conversation_id": "37b7244d177845339d033f3dc5cc4909",
+      "start_task_id": "7ca20c6f08ca4860aea69034b5609f39",
+      "http_status": 200,
+      "state": "ready",
+      "ui": "https://app.all-hands.dev/canvas/conversations/37b7244d177845339d033f3dc5cc4909"
+    },
+    {
+      "time": "2026-12-01T09:02:22Z",
+      "agent": "flixo-business-ai-B",
+      "project": "flixo-business-ai",
+      "conversation_id": "07518ea9c54e4581908a372192d8dd7d",
+      "start_task_id": "07518ea9c54e4581908a372192d8dd7d",
+      "http_status": 200,
+      "state": "failed_ERROR",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 26xGcK4pmDWgfyAByiJIB1)"
+    },
+    {
+      "time": "2026-12-01T09:02:28Z",
+      "agent": "flixo-ai-localize-A",
+      "project": "flixo-ai-localize",
+      "conversation_id": "e850fac680e843bdb6f75e69e17e91a9",
+      "start_task_id": "5a22b1d18b334b1e93ac1cedc8164e36",
+      "http_status": 200,
+      "state": "ready",
+      "ui": "https://app.all-hands.dev/canvas/conversations/e850fac680e843bdb6f75e69e17e91a9"
+    },
+    {
+      "time": "2026-12-01T09:02:29Z",
+      "agent": "flixo-ai-localize-B",
+      "project": "flixo-ai-localize",
+      "conversation_id": "cf6ea9981dd54054872d471ca530aaf7",
+      "start_task_id": "cf6ea9981dd54054872d471ca530aaf7",
+      "http_status": 200,
+      "state": "failed_ERROR",
+      "detail": "The sandbox failed to start for an unexpected reason. Please try again. (reference: 2Aa4NxwSlyB95Z0TmDLhm2)"
     }
   ]
 }
