@@ -10,6 +10,30 @@ const DIVISIONS = [
   "audio and voice services", "websites, analytics and operations"
 ];
 const MAX_TASK_CHARS = 8000;
+const REQUIRED_CONFIG_KEYS = ["FLIXO_AI_API_URL", "FLIXO_AI_API_KEY", "FLIXO_AI_MODEL"];
+
+/**
+ * Resolve provider settings from an injected env object.
+ * Kept separate from think() so callers and tests can inspect configuration
+ * without contacting the provider.
+ */
+export function resolveModelConfig(env) {
+  const missing = REQUIRED_CONFIG_KEYS.filter((key) => {
+    const value = env?.[key];
+    return typeof value !== "string" || !value.trim();
+  });
+  if (missing.length) {
+    return { ok: false, status: "brain_not_configured", missing, message: "Configure provider settings as runtime secrets." };
+  }
+  return {
+    ok: true,
+    config: {
+      url: env.FLIXO_AI_API_URL.trim(),
+      apiKey: env.FLIXO_AI_API_KEY.trim(),
+      model: env.FLIXO_AI_MODEL.trim()
+    }
+  };
+}
 
 export function buildBrainMessages(task, language = "ru") {
   if (typeof task !== "string" || !task.trim()) throw new Error("A non-empty task description is required.");
@@ -26,7 +50,7 @@ export function buildBrainMessages(task, language = "ru") {
   ].join(" ");
   return [
     { role: "system", content: system },
-    { role: "user", content: `Response language: ${language}.\\nTask/opportunity:\\n${task.trim()}` }
+    { role: "user", content: `Response language: ${language}.\nTask/opportunity:\n${task.trim()}` }
   ];
 }
 
@@ -38,19 +62,25 @@ function extractOutputText(data) {
       if (content?.type === "output_text" && typeof content.text === "string") parts.push(content.text);
     }
   }
-  return parts.join("\\n").trim();
+  return parts.join("\n").trim();
 }
 
-export async function think(task, env, language = "ru") {
-  if (!env?.FLIXO_AI_API_URL || !env?.FLIXO_AI_API_KEY || !env?.FLIXO_AI_MODEL) {
-    return { ok: false, status: "brain_not_configured", missing: ["FLIXO_AI_API_URL", "FLIXO_AI_API_KEY", "FLIXO_AI_MODEL"], message: "Configure provider settings as runtime secrets." };
-  }
+/**
+ * Call the configured model provider.
+ * `deps.fetch` may be injected (for tests or alternate runtimes) and defaults
+ * to the global fetch implementation.
+ */
+export async function think(task, env, language = "ru", deps = {}) {
+  const resolved = resolveModelConfig(env);
+  if (!resolved.ok) return resolved;
+  const { config } = resolved;
+  const fetchImpl = deps.fetch || globalThis.fetch;
   const messages = buildBrainMessages(task, language);
-  const response = await fetch(env.FLIXO_AI_API_URL, {
+  const response = await fetchImpl(config.url, {
     method: "POST",
-    headers: { "Authorization": `Bearer ${env.FLIXO_AI_API_KEY}`, "Content-Type": "application/json" },
+    headers: { "Authorization": `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: env.FLIXO_AI_MODEL,
+      model: config.model,
       input: messages,
       text: { format: { type: "json_object" } },
       temperature: 0.3

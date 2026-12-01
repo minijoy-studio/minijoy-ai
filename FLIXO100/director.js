@@ -27,8 +27,14 @@ function validateCommand(command) {
 /**
  * Turn a natural-language owner command into a reviewable assignment proposal.
  * This is planning only: no specialist is run and no external action is taken.
+ *
+ * `modelAdapter` is injectable for tests; it must match the `think` signature
+ * `(prompt, env, language) => Promise<result>` and defaults to brain.think.
  */
-export async function planOwnerCommand({ command, language = "ru", env }) {
+export async function planOwnerCommand({ command, language = "ru", env, modelAdapter = think } = {}) {
+  if (typeof modelAdapter !== "function") {
+    throw new TypeError("A model adapter function is required.");
+  }
   const safeCommand = validateCommand(command);
   const prompt = [
     "You are the AI Director of FLIXO 1000 AI. You report to the human owner.",
@@ -42,7 +48,7 @@ export async function planOwnerCommand({ command, language = "ru", env }) {
     `Owner command:\n${safeCommand}`
   ].join("\n\n");
 
-  const result = await think(prompt, env, language);
+  const result = await modelAdapter(prompt, env, language);
   if (!result.ok) return result;
 
   const plan = result.plan;
