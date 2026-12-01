@@ -1,3 +1,10 @@
 name = "minijoy-api"
 main = "worker.js"
 compatibility_date = "2026-11-25"
+
+[vars]
+MINIJOY_TOKEN_ISSUER = "minijoy-ai"
+MINIJOY_TOKEN_AUDIENCE = "minijoy-api"
+# Set the exact production frontend origins (comma-separated, no wildcards).
+# Cross-origin browser clients are refused until their origin is listed here.
+# MINIJOY_ALLOWED_ORIGINS = "https://app.example.com,https://www.example.com"
