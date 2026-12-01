@@ -41,7 +41,8 @@ gap, not a new product decision.
 
 Environment variables:
 
-- `ALLOWED_ORIGINS` (or `CORS_ALLOWED_ORIGINS`): comma-separated exact origins.
+- `MINIJOY_ALLOWED_ORIGINS` (also accepted: `ALLOWED_ORIGINS`,
+  `CORS_ALLOWED_ORIGINS`): comma-separated exact origins.
   Unset means **no** CORS grant (fail closed).
 - `RATE_LIMIT_MAX`: requests per window per client, default `30`.
 - `RATE_LIMIT_WINDOW_MS`: window length, default `60000`.
@@ -100,7 +101,7 @@ npm test
 npm run test:security
 ```
 
-Current result on `main` (before fixes):
+Baseline on `main` (`33bf512`, before fixes):
 
 ```text
 ℹ tests 28
@@ -108,18 +109,81 @@ Current result on `main` (before fixes):
 ℹ fail 17
 ```
 
-After remediation, all 28 must pass, including the 7 pre-existing tests.
+All 7 pre-existing tests pass. The 17 failures are the security findings above.
+
+### Verification against A's fixes (PR #8, commit `44130da`)
+
+A's branch was checked out in a clean worktree and the same suite was run
+unmodified:
+
+```bash
+git worktree add --detach /tmp/verify-a origin/agent/minijoy-ai-a
+cp test/security.worker.test.js test/security.server.test.js /tmp/verify-a/test/
+cd /tmp/verify-a
+node --test test/security.worker.test.js test/security.server.test.js
+```
+
+Result:
+
+```text
+ℹ tests 21
+ℹ pass 11
+ℹ fail 10
+```
+
+A's own suite also passes:
+
+```text
+$ node --test test/worker.test.js test/auth.test.js
+ℹ tests 22
+ℹ pass 22
+ℹ fail 0
+```
+
+**Verified fixed by A:**
+
+- Worker CORS (7 tests): exact-origin reflection, `Vary: Origin`, no wildcard,
+  fail-closed when the allowlist is unset, `403` for disallowed origins, and
+  preflight `204` only for allowed origins. A used the env name
+  `MINIJOY_ALLOWED_ORIGINS`; the tests accept it.
+- Shared-secret comparison is now constant time (`secretsMatch`), and the
+  service-secret path is preserved.
+- End-user HS256 JWT validation with `iss`, `aud`, `sub`, `exp`, `nbf`, `iat`,
+  scope checks, `alg: none` rejection, and a 32-character minimum secret. This
+  is beyond the original contract and is covered by A's own tests.
+
+**Still failing on A's branch (not fixed):**
+
+| Test | Finding |
+|------|---------|
+| `server: unauthenticated /api/generate is rejected` | F1 |
+| `server: a client-supplied wrong secret is not silently replaced` | F1 |
+| `server: unauthenticated status polling is rejected` | F1 |
+| `rate limit: generate burst from one client is throttled with Retry-After` | F3 |
+| `rate limit: status polling is throttled per client` | F3 |
+| `server: authenticated burst is rate limited` | F3 |
+| `request size: oversized JSON bodies are rejected with 413` | F6 |
+| `SSRF: image-to-video rejects private, loopback, metadata and credential URLs` | F4 |
+| `SSRF: status URL must stay bound to the selected model endpoint` | F5 |
+| `errors: provider details are not echoed verbatim` | F7 |
+
+The server-side CORS tests now pass because the Worker rejects disallowed
+origins before `server.js` copies the response headers. The server still injects
+the service secret for every `/api/*` request, so A's JWT authentication is
+bypassed on the Railway deployment.
 
 ## Blockers
 
-1. **A's fixes are not available.** No `agent/minijoy-ai-a` branch or PR exists
-   as of this review, so the fixes cannot be verified. The 17 security tests
-   remain red by design.
-2. **Real user authentication is still missing.** Origin checks plus rate limits
-   reduce abuse but are not user authentication. A public launch still needs
-   short-lived user tokens and per-user quotas (`AUDIT.md` release blocker).
+1. **A's fixes are partial.** `server.js` is unchanged, so F1 remains critical:
+   the Railway URL is still an unauthenticated, paid fal.ai proxy and bypasses
+   the new JWT checks. F3 (rate limits), F4 (imageUrl SSRF), F5 (queue-URL
+   binding), F6 (body cap), and F7 (error hygiene) are also unimplemented.
+2. **Token issuance is missing.** The Worker validates user JWTs, but no login
+   or identity service mints them. Until then, only the shared secret works.
 3. **Production rate-limit storage is undecided.** In-memory limits do not span
    Cloudflare isolates or multiple Railway instances. Choose Durable Objects, KV,
    Cloudflare rate limiting, or a shared store.
 4. **DNS rebinding for `imageUrl` cannot be closed by string validation.** Decide
    whether to accept the residual provider-side risk or enforce a CDN allowlist.
+5. **Production CORS origins are unknown.** `MINIJOY_ALLOWED_ORIGINS` must be set
+   to the exact production frontend origins at deploy time.
