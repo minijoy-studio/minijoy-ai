@@ -1,6 +1,6 @@
 # FLIXO GROUP — Master Status
 
-Updated: 2026-12-01T08:56:50Z
+Updated: 2026-12-01T08:57:39Z
 
 This board records verified reality only. A conversation existing is not
 the same as an agent producing verified work, and code existing is not the
@@ -10,9 +10,9 @@ same as a project being deployed.
 
 - Projects with a repository: **1/8**
 - Projects launch-ready: **0/8**
-- Agents deployed (and verified): **0/16**
+- Agents deployed (and verified): **2/16**
 - Agents blocked (no repo/precondition): **14/16**
-- OpenHands conversations currently running: **1**
+- OpenHands conversations currently running: **3**
 
 ## Projects
 
@@ -31,8 +31,8 @@ same as a project being deployed.
 
 | Agent | Project | Role | Repo | Status |
 |---|---|---|---|---|
-| minijoy-ai-A | minijoy-ai | A | minijoy-studio/minijoy-ai | not_deployed |
-| minijoy-ai-B | minijoy-ai | B | minijoy-studio/minijoy-ai | not_deployed |
+| minijoy-ai-A | minijoy-ai | A | minijoy-studio/minijoy-ai | deployed |
+| minijoy-ai-B | minijoy-ai | B | minijoy-studio/minijoy-ai | deployed |
 | flixo-ai-A | flixo-ai | A | — | blocked_no_repo |
 | flixo-ai-B | flixo-ai | B | — | blocked_no_repo |
 | flixo-ai-repair-A | flixo-ai-repair | A | — | blocked_no_repo |
@@ -50,4 +50,7 @@ same as a project being deployed.
 
 ## Deployment log
 
-No agents have been deployed by this management system.
+| Time | Agent | Project | Conversation | State |
+|---|---|---|---|---|
+| 2026-12-01T08:57:03Z | minijoy-ai-A | minijoy-ai | 35c99bcae68b4c498eee0310a2ea28a1 | running |
+| 2026-12-01T08:57:03Z | minijoy-ai-B | minijoy-ai | 9482d8d45eb9474caeaad7937145335e | running |

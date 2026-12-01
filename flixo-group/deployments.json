@@ -1,3 +1,24 @@
 {
-  "deployments": []
+  "deployments": [
+    {
+      "time": "2026-12-01T08:57:03Z",
+      "agent": "minijoy-ai-A",
+      "project": "minijoy-ai",
+      "conversation_id": "35c99bcae68b4c498eee0310a2ea28a1",
+      "start_task_id": "af5d0654cdf0407586c304010b950e0d",
+      "http_status": 200,
+      "state": "running",
+      "ui": "https://app.all-hands.dev/canvas/conversations/35c99bcae68b4c498eee0310a2ea28a1"
+    },
+    {
+      "time": "2026-12-01T08:57:03Z",
+      "agent": "minijoy-ai-B",
+      "project": "minijoy-ai",
+      "conversation_id": "9482d8d45eb9474caeaad7937145335e",
+      "start_task_id": "ad2212b69dfa45a68bb0c8ce6835e08f",
+      "http_status": 200,
+      "state": "running",
+      "ui": "https://app.all-hands.dev/canvas/conversations/9482d8d45eb9474caeaad7937145335e"
+    }
+  ]
 }

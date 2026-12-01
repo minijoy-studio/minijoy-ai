@@ -7,44 +7,149 @@
   },
   "coordination_rule": "A and B on the same project must use separate branches (agent/<project>-a and agent/<project>-b) and must never push to main. B reviews A's PRs; A resolves B's findings. Merge only with passing tests.",
   "agents": [
-    {"id": "minijoy-ai-A", "project": "minijoy-ai", "role": "A", "repo": "minijoy-studio/minijoy-ai", "branch": "agent/minijoy-ai-a", "status": "not_deployed",
-     "first_task": "Add end-user authentication to the Worker and replace wildcard CORS with exact production origins; keep the 7 existing tests passing and add auth tests."},
-    {"id": "minijoy-ai-B", "project": "minijoy-ai", "role": "B", "repo": "minijoy-studio/minijoy-ai", "branch": "agent/minijoy-ai-b", "status": "not_deployed",
-     "first_task": "Security review of worker.js and server.js (secret injection, CORS, SSRF, rate limits); write failing tests that prove each issue, then verify A's fixes."},
-
-    {"id": "flixo-ai-A", "project": "flixo-ai", "role": "A", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Create the project from minijoy-ai/FLIXO prototype with a real backend; connect to authenticated generation API."},
-    {"id": "flixo-ai-B", "project": "flixo-ai", "role": "B", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Set up test/CI scaffolding and review A's implementation."},
-
-    {"id": "flixo-ai-repair-A", "project": "flixo-ai-repair", "role": "A", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Implement customer request form + triage from FLIXO-MASTER spec."},
-    {"id": "flixo-ai-repair-B", "project": "flixo-ai-repair", "role": "B", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Test intake flow, review data-handling and privacy."},
-
-    {"id": "flixo-core-ai-A", "project": "flixo-core-ai", "role": "A", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Build a central dispatcher backed by a real model provider."},
-    {"id": "flixo-core-ai-B", "project": "flixo-core-ai", "role": "B", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Cost/usage-limit tests and routing correctness review."},
-
-    {"id": "flixo-command-center-A", "project": "flixo-command-center", "role": "A", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Harden and deploy FLIXO100/command-center prototype."},
-    {"id": "flixo-command-center-B", "project": "flixo-command-center", "role": "B", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Auth/security review of command center endpoints."},
-
-    {"id": "flixo-ai-studio-A", "project": "flixo-ai-studio", "role": "A", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Scaffold project and define MVP (no source exists)."},
-    {"id": "flixo-ai-studio-B", "project": "flixo-ai-studio", "role": "B", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Create test/CI baseline and review scaffold."},
-
-    {"id": "flixo-business-ai-A", "project": "flixo-business-ai", "role": "A", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Implement business operating-loop from MINIJOY/brain.md as a service."},
-    {"id": "flixo-business-ai-B", "project": "flixo-business-ai", "role": "B", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Test finance/approval gates; verify no autonomous spending paths."},
-
-    {"id": "flixo-ai-localize-A", "project": "flixo-ai-localize", "role": "A", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Build localization service (EN/RU/KY) with a real model provider."},
-    {"id": "flixo-ai-localize-B", "project": "flixo-ai-localize", "role": "B", "repo": null, "branch": null, "status": "blocked_no_repo",
-     "first_task": "Quality/regression tests for translations and review."}
+    {
+      "id": "minijoy-ai-A",
+      "project": "minijoy-ai",
+      "role": "A",
+      "repo": "minijoy-studio/minijoy-ai",
+      "branch": "agent/minijoy-ai-a",
+      "status": "deployed",
+      "first_task": "Add end-user authentication to the Worker and replace wildcard CORS with exact production origins; keep the 7 existing tests passing and add auth tests."
+    },
+    {
+      "id": "minijoy-ai-B",
+      "project": "minijoy-ai",
+      "role": "B",
+      "repo": "minijoy-studio/minijoy-ai",
+      "branch": "agent/minijoy-ai-b",
+      "status": "deployed",
+      "first_task": "Security review of worker.js and server.js (secret injection, CORS, SSRF, rate limits); write failing tests that prove each issue, then verify A's fixes."
+    },
+    {
+      "id": "flixo-ai-A",
+      "project": "flixo-ai",
+      "role": "A",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Create the project from minijoy-ai/FLIXO prototype with a real backend; connect to authenticated generation API."
+    },
+    {
+      "id": "flixo-ai-B",
+      "project": "flixo-ai",
+      "role": "B",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Set up test/CI scaffolding and review A's implementation."
+    },
+    {
+      "id": "flixo-ai-repair-A",
+      "project": "flixo-ai-repair",
+      "role": "A",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Implement customer request form + triage from FLIXO-MASTER spec."
+    },
+    {
+      "id": "flixo-ai-repair-B",
+      "project": "flixo-ai-repair",
+      "role": "B",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Test intake flow, review data-handling and privacy."
+    },
+    {
+      "id": "flixo-core-ai-A",
+      "project": "flixo-core-ai",
+      "role": "A",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Build a central dispatcher backed by a real model provider."
+    },
+    {
+      "id": "flixo-core-ai-B",
+      "project": "flixo-core-ai",
+      "role": "B",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Cost/usage-limit tests and routing correctness review."
+    },
+    {
+      "id": "flixo-command-center-A",
+      "project": "flixo-command-center",
+      "role": "A",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Harden and deploy FLIXO100/command-center prototype."
+    },
+    {
+      "id": "flixo-command-center-B",
+      "project": "flixo-command-center",
+      "role": "B",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Auth/security review of command center endpoints."
+    },
+    {
+      "id": "flixo-ai-studio-A",
+      "project": "flixo-ai-studio",
+      "role": "A",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Scaffold project and define MVP (no source exists)."
+    },
+    {
+      "id": "flixo-ai-studio-B",
+      "project": "flixo-ai-studio",
+      "role": "B",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Create test/CI baseline and review scaffold."
+    },
+    {
+      "id": "flixo-business-ai-A",
+      "project": "flixo-business-ai",
+      "role": "A",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Implement business operating-loop from MINIJOY/brain.md as a service."
+    },
+    {
+      "id": "flixo-business-ai-B",
+      "project": "flixo-business-ai",
+      "role": "B",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Test finance/approval gates; verify no autonomous spending paths."
+    },
+    {
+      "id": "flixo-ai-localize-A",
+      "project": "flixo-ai-localize",
+      "role": "A",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Build localization service (EN/RU/KY) with a real model provider."
+    },
+    {
+      "id": "flixo-ai-localize-B",
+      "project": "flixo-ai-localize",
+      "role": "B",
+      "repo": null,
+      "branch": null,
+      "status": "blocked_no_repo",
+      "first_task": "Quality/regression tests for translations and review."
+    }
   ]
 }
