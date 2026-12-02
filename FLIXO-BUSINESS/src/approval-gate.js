@@ -51,6 +51,13 @@ function deny(code, message) {
   throw new GateError(code, message);
 }
 
+function requirePositiveTtl(name, value) {
+  if (!Number.isSafeInteger(value) || value <= 0) {
+    deny("CONFIG_INVALID", `${name} must be a positive integer of milliseconds, got ${String(value)}`);
+  }
+  return value;
+}
+
 export class ApprovalGate {
   #now;
   #providers;
@@ -66,11 +73,25 @@ export class ApprovalGate {
   constructor({ providers, budgets, now = () => Date.now(), requestTtlMs = 15 * 60_000, grantTtlMs = 5 * 60_000 } = {}) {
     if (!providers || typeof providers !== "object") deny("CONFIG_INVALID", "providers are required");
     if (!budgets || typeof budgets !== "object") deny("CONFIG_INVALID", "budgets are required");
+    if (typeof now !== "function") deny("CONFIG_INVALID", "now must be a function returning epoch milliseconds");
+
+    // A budget of NaN silently disables the cap (every comparison with NaN is
+    // false), so misconfiguration must fail loudly rather than fail open.
+    this.#budgets = new Map();
+    for (const [currency, limit] of Object.entries(budgets)) {
+      if (!/^[A-Z]{3}$/.test(currency)) {
+        deny("CONFIG_INVALID", `budget currency "${currency}" must be an uppercase ISO-4217 code`);
+      }
+      if (!Number.isSafeInteger(limit) || limit < 0) {
+        deny("CONFIG_INVALID", `budget for ${currency} must be a non-negative integer of minor units, got ${String(limit)}`);
+      }
+      this.#budgets.set(currency, limit);
+    }
+
     this.#providers = providers;
-    this.#budgets = new Map(Object.entries(budgets));
     this.#now = now;
-    this.#requestTtlMs = requestTtlMs;
-    this.#grantTtlMs = grantTtlMs;
+    this.#requestTtlMs = requirePositiveTtl("requestTtlMs", requestTtlMs);
+    this.#grantTtlMs = requirePositiveTtl("grantTtlMs", grantTtlMs);
   }
 
   registerApprover({ id, kind = HUMAN, role }) {
@@ -95,10 +116,17 @@ export class ApprovalGate {
     const requestId = randomUUID();
     const createdAt = this.#now();
 
+    let snapshot;
+    try {
+      snapshot = structuredClone(params);
+    } catch {
+      deny("PARAMS_INVALID", "params must be structured-cloneable data (no functions, symbols or class instances)");
+    }
+
     this.#requests.set(requestId, {
       requestId,
       kind,
-      params: structuredClone(params),
+      params: snapshot,
       amountMinor: amount,
       currency: moneyCurrency,
       requestedBy,

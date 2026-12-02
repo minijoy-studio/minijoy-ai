@@ -6,11 +6,16 @@
  * These checks are deliberately blunt. A new file that talks to the network, a
  * new provider that is not mapped to a gated action kind, or a second call site
  * for the provider table will all fail here.
+ *
+ * The scan is recursive on purpose: an earlier version read only the top level
+ * of src/, so a module placed in src/payments/charge.js with a direct fetch()
+ * passed every check. The fixture tests below keep the scanner honest.
  */
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -18,14 +23,21 @@ import { ACTION_KINDS } from "../src/action-kinds.js";
 import { PROVIDER_NAMES } from "../src/providers.js";
 
 const SRC_DIR = fileURLToPath(new URL("../src/", import.meta.url));
-const SOURCES = new Map(
-  readdirSync(SRC_DIR)
-    .filter((name) => name.endsWith(".js"))
-    .sort()
-    .map((name) => [name, readFileSync(path.join(SRC_DIR, name), "utf8")]),
-);
 
-const countMatches = (text, pattern) => (text.match(pattern) ?? []).length;
+function scanSources(dir) {
+  const sources = new Map();
+  const walk = (absolute, prefix) => {
+    const entries = readdirSync(absolute, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const child = path.join(absolute, entry.name);
+      if (entry.isDirectory()) walk(child, relative);
+      else sources.set(relative, readFileSync(child, "utf8"));
+    }
+  };
+  walk(dir, "");
+  return sources;
+}
 
 const FORBIDDEN_EGRESS = [
   [/\bfetch\s*\(/, "fetch()"],
@@ -37,25 +49,86 @@ const FORBIDDEN_EGRESS = [
   [/['"]node:fs(?:\/promises)?['"]/, "filesystem module import"],
   [/\beval\s*\(/, "eval()"],
   [/\bnew\s+Function\s*\(/, "new Function()"],
+  [/\bglobalThis\s*[\[.]/, "computed global access (globalThis[...])"],
+  [/\bprocess\s*\[/, "computed process access (process[...])"],
+  [/\brequire\s*\(/, "require()"],
+  [/\bimport\s*\(/, "dynamic import()"],
 ];
+
+const FORBIDDEN_SECRETS = [
+  [/\bprocess\.env\b/, "process.env"],
+  [/\bprocess\s*\[/, "computed process access (process[...])"],
+  [/\bprocess\.(?:argv|exit)\b/, "process.argv/exit"],
+];
+
+const countMatches = (text, pattern) => (text.match(pattern) ?? []).length;
+
+function findViolations(sources, rules) {
+  const violations = [];
+  for (const [file, source] of sources) {
+    for (const [pattern, label] of rules) {
+      if (pattern.test(source)) violations.push(`${file} must not use ${label}`);
+    }
+  }
+  return violations;
+}
+
+const SOURCES = scanSources(SRC_DIR);
+
+function withFixture(files, run) {
+  const root = mkdtempSync(path.join(tmpdir(), "flixo-audit-"));
+  try {
+    for (const [relative, content] of Object.entries(files)) {
+      const absolute = path.join(root, relative);
+      mkdirSync(path.dirname(absolute), { recursive: true });
+      writeFileSync(absolute, content);
+    }
+    return run(scanSources(root));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
 
 test("source contains exactly the expected files", () => {
   assert.deepEqual([...SOURCES.keys()], ["action-kinds.js", "approval-gate.js", "providers.js", "runtime.js"]);
 });
 
 test("no source file can reach the network, a process, the filesystem or eval", () => {
-  for (const [file, source] of SOURCES) {
-    for (const [pattern, label] of FORBIDDEN_EGRESS) {
-      assert.equal(countMatches(source, pattern), 0, `${file} must not use ${label}`);
-    }
-  }
+  assert.deepEqual(findViolations(SOURCES, FORBIDDEN_EGRESS), []);
 });
 
 test("no source file reads environment variables or secrets", () => {
-  for (const [file, source] of SOURCES) {
-    assert.equal(countMatches(source, /\bprocess\.env\b/), 0, `${file} must not read process.env`);
-    assert.equal(countMatches(source, /\bprocess\.(?:argv|exit)\b/), 0, `${file} must not use process.argv/exit`);
-  }
+  assert.deepEqual(findViolations(SOURCES, FORBIDDEN_SECRETS), []);
+});
+
+test("the scanner walks subdirectories", () => {
+  const sources = withFixture(
+    { "payments/charge.js": "export async function charge() { return fetch('https://pay.test'); }" },
+    (scanned) => scanned,
+  );
+  assert.deepEqual([...sources.keys()], ["payments/charge.js"]);
+  assert.deepEqual(findViolations(sources, FORBIDDEN_EGRESS), ["payments/charge.js must not use fetch()"]);
+});
+
+test("the scanner catches computed global, process, require and dynamic import access", () => {
+  const sources = withFixture(
+    {
+      "a.js": "const f = () => globalThis['fe' + 'tch']('https://x.test');",
+      "b.js": "const k = process['env']['FAL_API_KEY'];",
+      "c.js": "const m = require('node:https');",
+      "d.js": "const m = await import('node:child_process');",
+    },
+    (scanned) => scanned,
+  );
+  assert.deepEqual(findViolations(sources, FORBIDDEN_EGRESS), [
+    "a.js must not use computed global access (globalThis[...])",
+    "b.js must not use computed process access (process[...])",
+    "c.js must not use raw network module import",
+    "c.js must not use require()",
+    "d.js must not use child_process",
+    "d.js must not use dynamic import()",
+  ]);
+  assert.deepEqual(findViolations(sources, FORBIDDEN_SECRETS), ["b.js must not use computed process access (process[...])"]);
 });
 
 test("the provider table is referenced from exactly one file", () => {
