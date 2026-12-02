@@ -26,6 +26,20 @@ const PROJECTS = {
     "FLIXO100/command-center/wrangler.toml",
   ],
   "MINIJOY PHONE AI": ["PHONE-AI/index.html", "PHONE-AI/sw.js", "PHONE-AI/android/build.gradle.kts"],
+  "FLIXO GROUP": [
+    "flixo-group/README.md",
+    "flixo-group/MONOREPO.md",
+    "flixo-group/STATUS.md",
+    "flixo-group/agents.json",
+    "flixo-group/projects.json",
+    "flixo-group/specialists.json",
+    "flixo-group/deployments.json",
+    "flixo-group/blockers.md",
+    "flixo-group/manage.py",
+  ],
+  "FLIXO Business": ["FLIXO-BUSINESS/README.md"],
+  "FLIXO Localize": ["FLIXO-LOCALIZE/README.md"],
+  "FLIXO Studio": ["FLIXO-STUDIO/README.md"],
 };
 
 const CORE_FILES = ["FLIXO100/brain.js", "FLIXO100/director.js", "FLIXO100/specialists.js", "FLIXO100/router.js"];

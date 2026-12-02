@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import worker from "../worker.js";
 
-const SERVICE_SECRET = "service-secret";
+const SERVICE_SECRET = "service-secret-0123456789abcdef0123456789";
 const TOKEN_SECRET = "user-token-secret-0123456789abcdef";
 const FAL_KEY = "test-fal-key";
 const ID = "12345678-1234-4234-8234-123456789abc";

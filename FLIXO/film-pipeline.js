@@ -53,6 +53,9 @@ function normalizeCharacters(characters = []) {
  * Scenes are planning units; a later generation adapter will render each one.
  */
 export function createFilmPlan(input = {}) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new TypeError("input must be an object.");
+  }
   const title = requiredText(input.title, "title", 160);
   const premise = requiredText(input.premise, "premise", 4000);
   const genre = requiredText(input.genre, "genre", 80);

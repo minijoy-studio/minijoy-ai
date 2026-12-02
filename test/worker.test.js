@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker.js";
 
-const SECRET = "test-secret";
+const SECRET = "test-secret-0123456789abcdef0123456789";
 const KEY = "test-fal-key";
 const ID = "12345678-1234-4234-8234-123456789abc";
 const MODEL = "fal-ai/pixverse/v6/text-to-video";

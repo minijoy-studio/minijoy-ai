@@ -108,9 +108,14 @@ function audienceMatches(audience, expected) {
 }
 
 function scopesFrom(claims) {
-  const scopes = new Set(
-    (typeof claims.scope === "string" ? claims.scope : "").split(" ").filter(Boolean)
-  );
+  const scopes = new Set();
+  if (typeof claims.scope === "string") {
+    for (const scope of claims.scope.split(" ").filter(Boolean)) scopes.add(scope);
+  } else if (Array.isArray(claims.scope)) {
+    for (const scope of claims.scope) {
+      if (typeof scope === "string") scopes.add(scope);
+    }
+  }
   if (Array.isArray(claims.scp)) {
     for (const scope of claims.scp) {
       if (typeof scope === "string") scopes.add(scope);
@@ -131,7 +136,7 @@ async function verifyUserToken(token, env) {
   const header = base64UrlJson(encodedHeader);
   const claims = base64UrlJson(encodedPayload);
   if (!header || !claims || header.alg !== "HS256" ||
-      (header.typ !== undefined && header.typ !== "JWT")) return null;
+      (header.typ !== undefined && String(header.typ).toLowerCase() !== "jwt")) return null;
 
   const now = Math.floor(Date.now() / 1000);
   if (typeof claims.exp !== "number" || claims.exp <= now - TOKEN_CLOCK_SKEW_SECONDS) return null;
@@ -255,7 +260,10 @@ async function readJsonBody(request, env) {
   if (Number.isFinite(declared) && declared > limit) {
     return { error: { status: 413, message: "Request body too large" } };
   }
-  const raw = await request.text();
+  const raw = await request.text().catch(() => null);
+  if (raw === null) {
+    return { error: { status: 400, message: "Request body could not be read" } };
+  }
   if (new TextEncoder().encode(raw).length > limit) {
     return { error: { status: 413, message: "Request body too large" } };
   }
@@ -270,7 +278,10 @@ const BLOCKED_HOSTNAMES = new Set([
   "localhost", "localhost.localdomain", "ip6-localhost", "ip6-loopback",
   "metadata", "metadata.google.internal", "instance-data", "instance-data.ec2.internal",
 ]);
-const BLOCKED_HOST_SUFFIXES = [".localhost", ".local", ".internal"];
+const BLOCKED_HOST_SUFFIXES = [
+  ".localhost", ".local", ".internal", ".home.arpa",
+  ".nip.io", ".sslip.io", ".xip.io", ".lvh.me", ".localtest.me",
+];
 
 // WHATWG URL normalises most legacy IPv4 forms; this parser also covers the
 // decimal, octal and hex encodings it may leave untouched.

@@ -134,6 +134,31 @@ Set `PUBLIC_ORIGIN` to the exact public origin (for example `https://minijoy.exa
 
 The same-origin check uses browser-set headers that a non-browser client can forge. It stops cross-site browser abuse but is not user authentication; short-lived user JWTs remain the launch requirement.
 
+### QA verification
+
+Independent QA branch `qa/minijoy-ai-b-audit` adds regression coverage for the Worker, the Node proxy, FLIXO film planning, and the FLIXO Command Center:
+
+```text
+$ npm test
+ℹ tests 118
+ℹ pass 117
+ℹ fail 0
+ℹ todo 1
+
+$ npm run test:security
+ℹ tests 21
+ℹ pass 21
+ℹ fail 0
+
+$ npm run test:qa
+ℹ tests 43
+ℹ pass 42
+ℹ fail 0
+ℹ todo 1
+```
+
+The todo tracks the residual `server.js` header-spoofing issue above. QA also added case-insensitive JWT `typ` and array `scope` handling, DNS-rebinding host suffixes for `imageUrl`, command-center body/auth hardening, film-plan input validation, and the missing ADR-0001 registry entries.
+
 ### Not yet implemented
 
 - **Token issuance / login.** The Worker and the Node front door validate user JWTs but do not issue them. A separate identity service or login endpoint must mint short-lived tokens with `MINIJOY_USER_TOKEN_SECRET`.
