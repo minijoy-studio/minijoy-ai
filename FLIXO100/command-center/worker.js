@@ -41,14 +41,38 @@ function corsHeaders(request, env) {
 function authorized(request, env) {
   const expected = env.FLIXO_OWNER_TOKEN;
   const supplied = request.headers.get("Authorization") || "";
-  return typeof expected === "string" && expected.length >= 32 &&
-    supplied.startsWith("Bearer ") && supplied.slice(7) === expected;
+  if (typeof expected !== "string" || expected.length < 32 ||
+      !supplied.startsWith("Bearer ")) return false;
+  return secretsMatch(expected, supplied.slice(7));
+}
+
+function secretsMatch(expected, supplied) {
+  const a = new TextEncoder().encode(expected);
+  const b = new TextEncoder().encode(supplied);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    diff |= (a[i] || 0) ^ (b[i] || 0);
+  }
+  return diff === 0;
 }
 
 async function readBody(request) {
   const raw = await request.text();
-  if (raw.length > MAX_BODY) throw new Error("Request body is too large.");
-  return JSON.parse(raw);
+  if (new TextEncoder().encode(raw).length > MAX_BODY) {
+    throw new Error("Request body is too large.");
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error("Request body must be valid JSON.");
+  }
+}
+
+function requireObject(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new Error("Request body must be a JSON object.");
+  }
+  return body;
 }
 
 export default {
@@ -79,7 +103,7 @@ export default {
     }
 
     try {
-      const body = await readBody(request);
+      const body = requireObject(await readBody(request));
       if (url.pathname === "/api/command") {
         const result = await planOwnerCommand({
           command: body.command,

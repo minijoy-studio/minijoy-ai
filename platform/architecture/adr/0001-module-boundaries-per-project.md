@@ -52,6 +52,10 @@ Four layers, with arrows allowed only downward:
 | 6 | FLIXO 1000 AI CORE | `/FLIXO100/*.js`, `/FLIXO100/*.json`, `/FLIXO100/index.html` | L1 | `brain.js` provider adapter, `director.js` proposal/approval orchestration, `specialists.js` pilot workflows, `router.js` keyword routing, registry data (`agents.json`, `directions-100.json`, `pilot-10-agents.json`), static registry page | ESM exports only; **no HTTP surface** |
 | 7 | FLIXO Command Center | `/FLIXO100/command-center/` | L2 + L3 | `worker.js` owner-authenticated edge API, `index.html` owner dashboard, `wrangler.toml` (`flixo-command-center-api`) | `GET /api/health`, `POST /api/command`, `POST /api/execute` |
 | 8 | MINIJOY PHONE AI | `/PHONE-AI/` | L3 | PWA shell (`index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`), Android prototype (`android/`, accessibility service) | none (client only) |
+| 9 | FLIXO GROUP | `/flixo-group/` | L0 | Monorepo status, project/agent/deployment registries, blocker log, `manage.py` operator script | none (management data) |
+| 10 | FLIXO Business | `/FLIXO-BUSINESS/` | L0 | Placeholder scope README; no code or runtime surface | none (specification) |
+| 11 | FLIXO Localize | `/FLIXO-LOCALIZE/` | L0 | Placeholder scope README; no code or runtime surface | none (specification) |
+| 12 | FLIXO Studio | `/FLIXO-STUDIO/` | L0 | Placeholder scope README; no code or runtime surface | none (specification) |
 
 ### Import rules
 

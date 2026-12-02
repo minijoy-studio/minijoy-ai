@@ -299,7 +299,7 @@ const server = createServer(async (req, res) => {
     }
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch (error) {
-    const status = error.message === "Request body too large" ? 413 : 500;
+    const status = error?.message === "Request body too large" ? 413 : 500;
     send(res, status, JSON.stringify({
       ok: false,
       error: status === 413 ? "Request body too large" : "Internal server error"
