@@ -1,5 +1,7 @@
 # FLIXO BUSINESS — finance and approval gates
 
+Builds on `MINIJOY/brain.md` and `FLIXO100/pilot-10-agents.json`.
+
 Scope owner: agent `flixo-business-ai-B` (parallel development, review, testing, debugging, security, QA).
 
 ## Why this exists
@@ -91,15 +93,34 @@ Only this package:
 node --test "FLIXO-BUSINESS/test/*.test.js"
 ```
 
+## Independent QA pass (agent B)
+
+A second agent audited the gate against the code on the PR head, not the description. Four defects were found by attack, fixed, and covered by regression tests.
+
+| ID | Severity | Defect | Fix |
+| --- | --- | --- | --- |
+| D1 | High | `budgets: { USD: NaN }` silently disabled the spend cap — a 1,000,000 minor-unit charge executed against a "capped" gate. Every comparison with `NaN` is false. | Budgets must be non-negative safe integers; anything else throws `CONFIG_INVALID` at construction. |
+| D2 | High | `grantTtlMs: NaN` silently disabled expiry — a grant still executed 31,000 simulated years later. | TTLs must be positive safe integers; otherwise `CONFIG_INVALID`. |
+| D3 | High | The structural audit read only the top level of `src/`. A module at `src/payments/charge.js` calling `fetch()` directly passed all 11 audit checks. | Scan is recursive; the exact-file assertion now covers every nested path. |
+| D3b | Medium | `globalThis["fe"+"tch"](...)` and `process["env"]["KEY"]` passed the audit. | Added rules for computed global access, computed `process` access, `require()`, and dynamic `import()`. |
+| D5 | Low | Non-cloneable `params` threw a raw `DataCloneError` across the API boundary. | Wrapped as `GateError` with code `PARAMS_INVALID`. |
+
+`test/qa-hardening.test.js` adds 23 tests covering these fixes plus gaps in the original suite: per-currency budget independence, zero-budget configuration, TTL boundary semantics, revoke edge cases, param key-order stability, unicode round-trip, ledger immutability, integer amounts at execution time, amount smuggling on non-money kinds, and a full request → approve → execute → replay-denied flow.
+
+`test/no-bypass-audit.test.js` now includes fixture tests that plant nested and computed-access violations in a temp directory and assert the scanner reports them, so the scanner itself cannot silently regress.
+
+Mutation check: seven further regressions were injected into the new guards (budget validation, currency validation, TTL validation, the params clone guard, scanner recursion, and the two computed-access rules). All seven were caught. The original twelve regressions are still caught after the changes.
+
 ## Known limits (not yet proven)
 
 The gate proves the *shape* of the rule. It cannot prove intent, identity, or the correctness of the provider behind `transport`. Residual risks that need work before this touches real money:
 
 1. **Approver identity is asserted, not authenticated.** `registerApprover` trusts whatever id the composition root supplies. A real deployment must bind approver ids to an authenticated human session (SSO, MFA) before `approve()` is exposed anywhere.
-2. **No approval UI or audit export.** `gate.ledger()` is in-memory. Production needs append-only persistence and a human-readable approval inbox.
-3. **Provider semantics are out of scope.** The gate guarantees one authorised call per grant; it does not guarantee the payment provider is idempotent. `transport` should send the `grantId` as an idempotency key.
-4. **Nothing is wired to a live endpoint.** `transport` is injected and, in tests, simulated. No payment, messaging, or publishing provider has been contacted, and no deployment exists.
-5. **Cross-project gap (reported, not edited).** `worker.js`, `FLIXO100/command-center/worker.js` and the FLIXO100 agent routers can reach external providers today with no approval step. They are outside this scope; they should be migrated to route effects through this gate or an equivalent.
+2. **No approver deactivation or rotation.** There is no `deactivateApprover`/`removeApprover`, so an offboarded approver's id stays valid indefinitely. Reported by QA; not implemented here because it changes the public surface.
+3. **No approval UI or audit export.** `gate.ledger()` is in-memory. Production needs append-only persistence and a human-readable approval inbox.
+4. **Provider semantics are out of scope.** The gate guarantees one authorised call per grant; it does not guarantee the payment provider is idempotent. `transport` should send the `grantId` as an idempotency key.
+5. **Nothing is wired to a live endpoint.** `transport` is injected and, in tests, simulated. No payment, messaging, or publishing provider has been contacted, and no deployment exists.
+6. **Cross-project gap (reported, not edited).** `worker.js`, `FLIXO100/command-center/worker.js` and the FLIXO100 agent routers can reach external providers today with no approval step. They are outside this scope; they should be migrated to route effects through this gate or an equivalent.
 
 ## Status
 
