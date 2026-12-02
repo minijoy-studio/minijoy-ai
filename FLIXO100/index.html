@@ -40,20 +40,8 @@ footer{text-align:center;border-top:1px solid var(--line);padding:28px;color:#82
 </section>
 </main>
 <footer>FLIXO 1000 AI · Prototype release · Human review required · No earnings or customer results are guaranteed</footer>
-<script>
-const names={video:"Video & Animation",sales:"Global Sales & Customer Acquisition",design:"Graphic Design & Advertising",social:"Social Media & Publishing",ecommerce:"E-commerce & Online Stores",writing:"Writing & Documentation",translation:"Translation & Localization",education:"Education & Learning",audio:"Audio & Voice Services",webops:"Websites, Analytics & Operations"};
-const keywords={
-video:["video","film","animation","cartoon","storyboard","youtube","мульт","видео","фильм","анимац","кино"],
-sales:["sales","sell","customer","client","lead","acquisition","продаж","клиент","покупател"],
-design:["design","logo","graphic","banner","advert","brand","дизайн","логотип","баннер","реклам"],
-social:["social","instagram","tiktok","facebook","publishing","content","соцсет","инстаграм","публикац"],
-ecommerce:["shop","store","ecommerce","product","catalog","магазин","товар","торгов"],
-writing:["write","writing","document","copy","article","script","текст","статья","сценар"],
-translation:["translate","translation","localization","language","перевод","язык","локализац"],
-education:["teach","course","learn","lesson","education","обуч","курс","урок"],
-audio:["audio","voice","podcast","music","sound","озвуч","голос","звук"],
-webops:["website","web","analytics","operations","automation","сайт","аналит","автомат"]
-};
+<script type="module">
+import { TEAM_NAMES, routeTask } from "./router.js";
 let registry=[];
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -65,7 +53,7 @@ function renderDivisions(data){
 }
 function renderRoles(q=""){
  const found=registry.filter(a=>(a.role+" "+a.id+" "+a.team).toLowerCase().includes(q.toLowerCase())).slice(0,40);
- $("roles").innerHTML=found.map(a=>'<div class="role">'+esc(a.role)+'<small>'+esc(a.id)+' · '+esc(names[a.team]||a.team)+' · '+esc(a.status||"planned")+'</small></div>').join("")||'<p class="muted">No matching roles found.</p>';
+ $("roles").innerHTML=found.map(a=>'<div class="role">'+esc(a.role)+'<small>'+esc(a.id)+' · '+esc(TEAM_NAMES[a.team]||a.team)+' · '+esc(a.status||"planned")+'</small></div>').join("")||'<p class="muted">No matching roles found.</p>';
 }
 fetch("./agents.json").then(r=>{if(!r.ok)throw Error("Registry file unavailable");return r.json()}).then(data=>{
  registry=data.agents||[];renderDivisions(data);renderRoles();$("loadStatus").textContent="Registry loaded: "+registry.length.toLocaleString()+" role definitions. All are blueprints, not active autonomous agents.";
@@ -74,13 +62,14 @@ $("search").addEventListener("input",e=>renderRoles(e.target.value));
 $("routeBtn").addEventListener("click",()=>{
  const task=$("task").value.trim(),lang=$("language").value;
  if(!task){$("result").textContent="Please describe the task first.";return;}
- const lower=task.toLowerCase(),scores=Object.entries(keywords).map(([id,words])=>({id,score:words.reduce((n,w)=>n+(lower.includes(w)?1:0),0)})).sort((a,b)=>b.score-a.score);
- const chosen=scores.filter(x=>x.score>0).slice(0,3);
- const fallback=chosen.length?chosen:[{id:"sales",score:0},{id:"writing",score:0}];
- const roleMatches=registry.filter(a=>fallback.some(x=>x.id===a.team)).slice(0,8);
+ const route=routeTask(task);
+ if(!route.ok){$("result").textContent=route.error;return;}
+ const chosen=route.alternatives.length?route.alternatives:[{team:route.proposedTeam,name:TEAM_NAMES[route.proposedTeam],score:0}];
+ const roleMatches=registry.filter(a=>chosen.some(x=>x.team===a.team)).slice(0,8);
  const labels={en:"Suggested specialist divisions",ru:"Рекомендуемые направления",ky:"Сунушталган адистик багыттар"};
+ const manual={en:"No clear division match — human review required.",ru:"Чёткого совпадения нет — требуется проверка человеком.",ky:"Так дал келешүү жок — адам текшерүүсү талап кылынат."};
  const next={en:"Next step: validate the customer need, define one deliverable, estimate effort and costs, then obtain human approval.",ru:"Следующий шаг: проверить потребность клиента, определить результат, оценить трудозатраты и расходы, затем получить подтверждение человека.",ky:"Кийинки кадам: кардардын муктаждыгын текшерип, натыйжаны жана чыгымды аныктап, адамдын макулдугун алуу."};
- $("result").textContent=labels[lang]+":\n"+fallback.map(x=>"• "+names[x.id]).join("\n")+"\n\n"+(roleMatches.length?roleMatches.map(x=>"• "+x.role).join("\n"):"No role details loaded.")+"\n\n"+next[lang]+"\n\nThis is a local prototype suggestion, not a live AI-generated business plan.";
+$("result").textContent=labels[lang]+":\n"+chosen.map(x=>"• "+(x.name||TEAM_NAMES[x.team])).join("\n")+(route.mode==="manual_review"?"\n\n"+manual[lang]:"")+"\n\n"+(roleMatches.length?roleMatches.map(x=>"• "+x.role).join("\n"):"No role details loaded.")+"\n\n"+next[lang]+"\n\nThis is a local prototype suggestion, not a live AI-generated business plan.";
 });
 </script>
 </body>
