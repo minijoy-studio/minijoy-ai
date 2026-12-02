@@ -43,7 +43,7 @@ test("planOwnerCommand rejects a non-function model adapter", async () => {
 test("planOwnerCommand surfaces the unconfigured brain without network access", async () => {
   const result = await planOwnerCommand({ command: "Plan a week of posts", env: {} });
   assert.equal(result.ok, false);
-  assert.equal(result.status, "brain_not_configured");
+  assert.equal(result.status, "provider_not_configured");
   assert.deepEqual(result.missing, ["FLIXO_AI_API_URL", "FLIXO_AI_API_KEY", "FLIXO_AI_MODEL"]);
 });
 
@@ -116,7 +116,7 @@ test("planOwnerCommand keeps a null specialist as null", async () => {
 });
 
 test("planOwnerCommand passes provider errors through unchanged", async () => {
-  const providerError = { ok: false, status: "provider_error", httpStatus: 500, detail: "boom" };
+  const providerError = { ok: false, status: "provider_error", httpStatus: 500, error: "boom", externalActionTaken: false };
   const { adapter } = fakeAdapter(providerError);
 
   const result = await planOwnerCommand({ command: "Plan a week of posts", modelAdapter: adapter });
@@ -171,7 +171,7 @@ test("runApprovedAssignment reports an unconfigured brain for an allowed special
     env: {}
   });
   assert.equal(result.ok, false);
-  assert.equal(result.status, "brain_not_configured");
+  assert.equal(result.status, "provider_not_configured");
 });
 
 test("DIRECTOR_CAPABILITIES keeps external actions behind human approval", () => {
