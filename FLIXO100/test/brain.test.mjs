@@ -110,7 +110,9 @@ test("buildBrainMessages validates the task and embeds language and task", () =>
   assert.match(messages[0].content, /FLIXO/);
   assert.equal(messages[1].role, "user");
   assert.match(messages[1].content, /Response language: en\./);
-  assert.match(messages[1].content, /\nTask\/opportunity:\nPlan a bakery launch$/);
+  assert.match(messages[1].content, /\nTask\/opportunity:\n<<<FLIXO_UNTRUSTED_START>>>/);
+  assert.match(messages[1].content, /Plan a bakery launch/);
+  assert.match(messages[1].content, /<<<FLIXO_UNTRUSTED_END>>>$/);
 });
 
 test("buildBrainMessages advertises the shared divisions", () => {
