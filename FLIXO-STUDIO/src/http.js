@@ -7,15 +7,18 @@ export class HttpError extends Error {
   }
 }
 
-const BASE_HEADERS = {
+export const SECURITY_HEADERS = Object.freeze({
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
-  "referrer-policy": "no-referrer"
-};
+  "referrer-policy": "no-referrer",
+  "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()"
+});
 
 export function sendJson(response, status, payload, headers = {}) {
   response.writeHead(status, {
-    ...BASE_HEADERS,
+    ...SECURITY_HEADERS,
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     ...headers
@@ -29,7 +32,20 @@ export function sendMethodNotAllowed(response, allow) {
   });
 }
 
+function requireJsonContentType(request) {
+  const header = request.headers["content-type"];
+  const type = typeof header === "string"
+    ? header.split(";")[0].trim().toLowerCase()
+    : "";
+  if (type !== "application/json") {
+    request.resume();
+    throw new HttpError(415, "Content-Type must be application/json.");
+  }
+}
+
 export async function readJson(request, maxBytes) {
+  requireJsonContentType(request);
+
   const declared = Number(request.headers["content-length"]);
   if (Number.isFinite(declared) && declared > maxBytes) {
     request.resume();

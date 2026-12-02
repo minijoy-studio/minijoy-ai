@@ -1,3 +1,4 @@
+const TOKEN_KEY = "flixo-studio-token";
 const state = { capabilities: null, planId: null, plan: null };
 
 const byId = id => document.getElementById(id);
@@ -8,6 +9,8 @@ const ui = {
   genre: byId("genre"),
   duration: byId("duration"),
   sceneSeconds: byId("scene-seconds"),
+  apiToken: byId("api-token"),
+  connect: byId("connect"),
   characters: byId("characters"),
   addCharacter: byId("add-character"),
   characterTemplate: byId("character-row"),
@@ -24,8 +27,20 @@ function setStatus(message, tone = "info") {
   ui.status.dataset.tone = tone;
 }
 
+function token() {
+  return ui.apiToken.value.trim();
+}
+
+function authHeaders() {
+  const value = token();
+  return value ? { authorization: `Bearer ${value}` } : {};
+}
+
 async function api(path, options = {}) {
-  const response = await fetch(path, options);
+  const response = await fetch(path, {
+    ...options,
+    headers: { ...(options.headers || {}), ...authHeaders() }
+  });
   let data = {};
   try {
     data = await response.json();
@@ -33,9 +48,38 @@ async function api(path, options = {}) {
     // A non-JSON error body falls through to the status-based message.
   }
   if (!response.ok || data.ok === false) {
-    throw new Error(data.error || `Request failed with status ${response.status}.`);
+    const error = new Error(data.error || `Request failed with status ${response.status}.`);
+    error.status = response.status;
+    throw error;
   }
   return data;
+}
+
+function describeError(error) {
+  if (error.status === 401) {
+    return "API token required or invalid. Enter it above and press Connect.";
+  }
+  if (error.status === 429) {
+    return "Too many requests. Wait a moment and try again.";
+  }
+  return error.message;
+}
+
+function readStoredToken() {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function storeToken(value) {
+  try {
+    if (value) sessionStorage.setItem(TOKEN_KEY, value);
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Storage may be disabled; the token still works for this page session.
+  }
 }
 
 function option(value, label) {
@@ -170,7 +214,7 @@ async function showPrompt(sceneNumber) {
     ui.promptPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     setStatus(`Prompt ready for scene ${sceneNumber}.`, "success");
   } catch (error) {
-    setStatus(error.message, "error");
+    setStatus(describeError(error), "error");
   }
 }
 
@@ -190,7 +234,7 @@ ui.form.addEventListener("submit", async event => {
     renderPlan(data.plan);
     setStatus(`Plan created: ${data.plan.sceneCount} scenes across ${data.plan.acts.length} acts.`, "success");
   } catch (error) {
-    setStatus(error.message, "error");
+    setStatus(describeError(error), "error");
   } finally {
     ui.submit.disabled = false;
   }
@@ -198,10 +242,12 @@ ui.form.addEventListener("submit", async event => {
 
 ui.addCharacter.addEventListener("click", addCharacterRow);
 
-async function init() {
+async function loadCapabilities() {
   try {
     const capabilities = await api("/api/studio/capabilities");
     state.capabilities = capabilities;
+    ui.genre.replaceChildren();
+    ui.duration.replaceChildren();
     for (const genre of capabilities.suggestedGenres) {
       ui.genre.append(option(genre, genre));
     }
@@ -215,9 +261,17 @@ async function init() {
     ui.modeBadge.textContent = `Planning only · v${capabilities.version}`;
     setStatus("Studio ready. Fill in the brief and create a plan.");
   } catch (error) {
-    ui.modeBadge.textContent = "API unavailable";
-    setStatus(`Could not reach the studio API: ${error.message}`, "error");
+    ui.modeBadge.textContent = error.status === 401 ? "Token required" : "API unavailable";
+    setStatus(describeError(error), "error");
   }
 }
 
-init();
+ui.connect.addEventListener("click", () => {
+  storeToken(token());
+  loadCapabilities();
+});
+
+ui.apiToken.addEventListener("change", () => storeToken(token()));
+
+ui.apiToken.value = readStoredToken();
+loadCapabilities();
