@@ -55,6 +55,16 @@ The generate route returns a `requestId` and the selected `model`. Pass that exa
 
 A successful result contains the PixVerse output object, including `video.url`.
 
+### Tests
+
+```bash
+npm test        # node --test; no dependencies, Node >= 20
+```
+
+The suite covers the Worker routes (`test/worker.test.js`) and the
+architecture and contract checks in `platform/architecture/test/`. CI runs it on
+Node 20 and 24; the deploy workflow runs it before deploying.
+
 ## Important
 
 The code in GitHub is prepared for deployment; it is not live until deployed to Cloudflare and configured with both secrets. A successful `/health` response alone does not prove fal.ai generation is configured.

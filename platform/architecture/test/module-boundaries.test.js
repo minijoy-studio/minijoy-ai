@@ -26,6 +26,20 @@ const PROJECTS = {
     "FLIXO100/command-center/wrangler.toml",
   ],
   "MINIJOY PHONE AI": ["PHONE-AI/index.html", "PHONE-AI/sw.js", "PHONE-AI/android/build.gradle.kts"],
+  // Registered by ADR-0004 (2026-12-02). Scaffolding directories that existed
+  // without a registry entry, which failed this suite on every main build.
+  "FLIXO AI STUDIO": ["FLIXO-STUDIO/README.md"],
+  "FLIXO BUSINESS AI": ["FLIXO-BUSINESS/README.md"],
+  "FLIXO AI LOCALIZE": ["FLIXO-LOCALIZE/README.md"],
+  "FLIXO GROUP Management": [
+    "flixo-group/README.md",
+    "flixo-group/MONOREPO.md",
+    "flixo-group/projects.json",
+    "flixo-group/agents.json",
+    "flixo-group/specialists.json",
+    "flixo-group/deployments.json",
+    "flixo-group/manage.py",
+  ],
 };
 
 const CORE_FILES = ["FLIXO100/brain.js", "FLIXO100/director.js", "FLIXO100/specialists.js", "FLIXO100/router.js"];
@@ -57,7 +71,10 @@ function importSpecifiers(source) {
   return found;
 }
 
-const PROJECT_DIRS = ["agents", "MINIJOY", "FLIXO", "FLIXO-MASTER", "FLIXO100", "PHONE-AI"];
+const PROJECT_DIRS = [
+  "agents", "MINIJOY", "FLIXO", "FLIXO-MASTER", "FLIXO100", "PHONE-AI",
+  "FLIXO-STUDIO", "FLIXO-BUSINESS", "FLIXO-LOCALIZE", "flixo-group",
+];
 const projectJs = [
   "worker.js",
   "server.js",
@@ -73,9 +90,12 @@ test("every documented project path exists", async () => {
 });
 
 test("every top-level project directory is registered", async () => {
-  const ignored = new Set([".git", ".github", "node_modules", "platform", "test"]);
+  const ignored = new Set(["node_modules", "platform", "test"]);
+  // Dot-directories are never projects: they hold VCS data (.git), workflow
+  // config (.github), and untracked local tooling (.agent_tmp, .venv, .idea).
+  // Including them made this test fail or pass depending on the working tree.
   const directories = (await readdir(ROOT, { withFileTypes: true }))
-    .filter(entry => entry.isDirectory() && !ignored.has(entry.name))
+    .filter(entry => entry.isDirectory() && !entry.name.startsWith(".") && !ignored.has(entry.name))
     .map(entry => entry.name);
 
   for (const directory of directories) {

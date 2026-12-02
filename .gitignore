@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Local tooling and test artifacts
+.agent_tmp/
+*.log
+.DS_Store
+
+# Android build output
+PHONE-AI/android/.gradle/
+PHONE-AI/android/build/
+PHONE-AI/android/app/build/

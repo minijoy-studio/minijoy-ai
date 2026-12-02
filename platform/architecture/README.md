@@ -13,8 +13,9 @@ Maintained by: AI Architect (FLIXO GROUP) · Branch: `agent/specialist-architect
 | [0001](adr/0001-module-boundaries-per-project.md) | Module boundaries per project | Accepted |
 | [0002](adr/0002-flixo-core-command-center-dependency.md) | FLIXO CORE ↔ COMMAND CENTER dependency | Accepted |
 | [0003](adr/0003-shared-provider-adapter-contract.md) | Shared provider-adapter contract | Accepted |
+| [0004](adr/0004-register-flixo-scaffolding-directories.md) | Register the FLIXO scaffolding directories | Accepted |
 
-## The eight projects
+## The projects
 
 | # | Project | Path | Layer | Runs today |
 |---|---|---|---|---|
@@ -26,6 +27,10 @@ Maintained by: AI Architect (FLIXO GROUP) · Branch: `agent/specialist-architect
 | 6 | FLIXO 1000 AI CORE | `/FLIXO100/*.js`, `/FLIXO100/*.json` | L1 | yes, as a library |
 | 7 | FLIXO Command Center | `/FLIXO100/command-center/` | L2 + L3 | yes (Cloudflare Worker + dashboard) |
 | 8 | MINIJOY PHONE AI | `/PHONE-AI/` | L3 | PWA yes, Android prototype yes |
+| 9 | FLIXO AI STUDIO | `/FLIXO-STUDIO/` | L0 | no — scaffold (ADR-0004) |
+| 10 | FLIXO BUSINESS AI | `/FLIXO-BUSINESS/` | L0 | no — scaffold (ADR-0004) |
+| 11 | FLIXO AI LOCALIZE | `/FLIXO-LOCALIZE/` | L0 | no — scaffold (ADR-0004) |
+| 12 | FLIXO GROUP Management | `/flixo-group/` | L0 | tooling only (`manage.py`, JSON tracker) |
 
 Layers: **L0** specs/policies · **L1** pure domain libraries · **L2** adapters
 (HTTP, auth, provider calls — the only layer allowed to read secrets) ·
@@ -40,11 +45,15 @@ Layers: **L0** specs/policies · **L1** pure domain libraries · **L2** adapters
   `npm test` (`node --test`):
   - `adr.test.js` — every ADR has Status/Context/Decision/Consequences and is
     indexed above.
-  - `module-boundaries.test.js` — every documented project path exists, no
+  - `module-boundaries.test.js` — every registered project path exists, every
+    non-hidden top-level directory has a registry entry (ADR-0004), no
     forbidden import edges, FLIXO CORE stays Node-free.
   - `provider-adapter-contract.test.js` — runs the **real**
     `FLIXO100/brain.js` against a mock `fetch` (no credentials, no network) and
     checks the envelope, including known gaps.
+  - `director-approval.test.js` — runs the **real** `FLIXO100/director.js` and
+    proves `runApprovedAssignment()` needs a literal `approval: true`, bounds
+    briefs before any provider call, and never reports an external action.
 
 Run from the repository root:
 

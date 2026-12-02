@@ -5,12 +5,30 @@ on:
     branches: ["**"]
   pull_request:
 
+permissions:
+  contents: read
+
+# A same-repository branch push used to start two identical runs: one from
+# `push` and one from `pull_request`. The job-level `if` below skips the
+# duplicate `pull_request` run for same-repository heads; fork heads have no
+# `push` event in this repository, so they still run through `pull_request`.
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["20", "24"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - run: npm test
+          node-version: ${{ matrix.node-version }}
+      - name: Run test suite
+        run: npm test
