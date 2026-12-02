@@ -1,10 +1,17 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as defaultConfig } from "./config.js";
 import { STUDIO } from "./capabilities.js";
-import { HttpError, readJson, sendJson, sendMethodNotAllowed } from "./http.js";
+import { HttpError, readJson, SECURITY_HEADERS, sendJson, sendMethodNotAllowed } from "./http.js";
+import {
+  assertSafeBinding,
+  clientKey,
+  createRateLimiter,
+  safeErrorMessage,
+  timingSafeEqualString
+} from "./security.js";
 import { createPlanStore } from "./plans/store.js";
 import { createStudioPlan, buildStudioScenePrompt } from "./plans/service.js";
 
@@ -25,8 +32,21 @@ const MIME = {
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8"
 };
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-  "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; " +
+  "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; " +
+  "form-action 'self'; frame-ancestors 'none'";
+
+function isInside(root, target) {
+  return target === root || target.startsWith(root + sep);
+}
+
+function isAuthorized(request, config) {
+  if (!config.apiToken) return true;
+  const header = request.headers.authorization;
+  if (typeof header !== "string") return false;
+  const match = /^Bearer (.+)$/i.exec(header);
+  return Boolean(match && timingSafeEqualString(match[1], config.apiToken));
+}
 
 function recordView(record) {
   return {
@@ -38,7 +58,7 @@ function recordView(record) {
 
 function validationFailure(response, error) {
   if (error instanceof TypeError || error instanceof RangeError) {
-    return sendJson(response, 400, { ok: false, error: error.message });
+    return sendJson(response, 400, { ok: false, error: safeErrorMessage(error) });
   }
   throw error;
 }
@@ -131,18 +151,20 @@ async function serveStatic(request, response, pathname) {
   }
 
   const filePath = resolve(PUBLIC_DIR, relative);
-  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + sep)) {
+  if (!isInside(PUBLIC_DIR, filePath)) {
     return sendJson(response, 404, { ok: false, error: "Not found." });
   }
 
   try {
-    const body = await readFile(filePath);
+    const [rootReal, fileReal] = await Promise.all([realpath(PUBLIC_DIR), realpath(filePath)]);
+    if (!isInside(rootReal, fileReal)) {
+      return sendJson(response, 404, { ok: false, error: "Not found." });
+    }
+    const body = await readFile(fileReal);
     response.writeHead(200, {
-      "content-type": MIME[extname(filePath).toLowerCase()] || "application/octet-stream",
+      ...SECURITY_HEADERS,
+      "content-type": MIME[extname(fileReal).toLowerCase()] || "application/octet-stream",
       "cache-control": "no-cache",
-      "x-content-type-options": "nosniff",
-      "x-frame-options": "DENY",
-      "referrer-policy": "no-referrer",
       "content-security-policy": CSP
     });
     response.end(request.method === "HEAD" ? undefined : body);
@@ -152,22 +174,45 @@ async function serveStatic(request, response, pathname) {
 }
 
 export function createRequestHandler({ store, config = defaultConfig }) {
+  const settings = { ...defaultConfig, ...config };
+  const rateLimiter = createRateLimiter({
+    limit: settings.rateLimitMax,
+    windowMs: settings.rateLimitWindowMs
+  });
+
   return async function handler(request, response) {
     try {
       const url = new URL(request.url || "/", "http://localhost");
 
       if (url.pathname === "/health") return handleHealth(request, response);
+
+      if (url.pathname.startsWith("/api/studio/")) {
+        const rate = rateLimiter.check(clientKey(request, settings));
+        if (!rate.allowed) {
+          return sendJson(response, 429, { ok: false, error: "Too many requests." }, {
+            "retry-after": String(rate.retryAfter),
+            "x-ratelimit-limit": String(rate.limit),
+            "x-ratelimit-remaining": "0"
+          });
+        }
+        if (!isAuthorized(request, settings)) {
+          return sendJson(response, 401, { ok: false, error: "Unauthorized." }, {
+            "www-authenticate": 'Bearer realm="flixo-studio"'
+          });
+        }
+      }
+
       if (url.pathname === "/api/studio/capabilities") {
         return handleCapabilities(request, response);
       }
       if (url.pathname === "/api/studio/plans") {
-        return await handleCreatePlan(request, response, store, config);
+        return await handleCreatePlan(request, response, store, settings);
       }
 
       const promptMatch = url.pathname.match(PROMPT_ROUTE);
       if (promptMatch) {
         return await handleScenePrompt(
-          request, response, store, config, promptMatch[1], Number(promptMatch[2])
+          request, response, store, settings, promptMatch[1], Number(promptMatch[2])
         );
       }
 
@@ -186,7 +231,12 @@ export function createRequestHandler({ store, config = defaultConfig }) {
       return sendMethodNotAllowed(response, ["GET", "HEAD"]);
     } catch (error) {
       if (error instanceof HttpError) {
-        return sendJson(response, error.status, { ok: false, error: error.message }, error.headers);
+        return sendJson(
+          response,
+          error.status,
+          { ok: false, error: safeErrorMessage(error) },
+          error.headers
+        );
       }
       console.error("[flixo-studio] unhandled request error:", error?.message);
       return sendJson(response, 500, { ok: false, error: "Internal server error." });
@@ -195,5 +245,14 @@ export function createRequestHandler({ store, config = defaultConfig }) {
 }
 
 export function createStudioServer({ store = createPlanStore(), config = defaultConfig } = {}) {
-  return createServer(createRequestHandler({ store, config }));
+  const settings = { ...defaultConfig, ...config };
+  assertSafeBinding(settings);
+
+  const server = createServer(createRequestHandler({ store, config: settings }));
+  server.requestTimeout = 15_000;
+  server.headersTimeout = 10_000;
+  server.keepAliveTimeout = 5_000;
+  server.maxHeadersCount = 100;
+  server.maxRequestsPerSocket = 100;
+  return server;
 }

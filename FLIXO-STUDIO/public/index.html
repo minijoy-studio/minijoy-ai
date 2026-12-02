@@ -46,6 +46,12 @@
         <label for="scene-seconds">Scene length (seconds)</label>
         <input id="scene-seconds" name="sceneSeconds" type="number" min="5" max="60" step="1" value="15" required>
 
+        <label for="api-token">API access token <span class="hint">only if the server requires one</span></label>
+        <div class="token-row">
+          <input id="api-token" type="password" autocomplete="off" spellcheck="false" placeholder="Bearer token">
+          <button class="button ghost" id="connect" type="button">Connect</button>
+        </div>
+
         <fieldset class="characters">
           <legend>Characters <span class="hint">optional, max 20</span></legend>
           <div id="characters"></div>

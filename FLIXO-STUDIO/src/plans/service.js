@@ -35,7 +35,21 @@ function validateOverrides(input = {}) {
   return overrides;
 }
 
+function assertUniqueCharacterNames(characters) {
+  if (!Array.isArray(characters)) return;
+  const seen = new Set();
+  for (const character of characters) {
+    if (typeof character?.name !== "string") continue;
+    const name = character.name.trim();
+    if (!name) continue;
+    const key = name.toLocaleLowerCase();
+    if (seen.has(key)) throw new TypeError(`Duplicate character name: ${name}`);
+    seen.add(key);
+  }
+}
+
 export function createStudioPlan(input) {
+  assertUniqueCharacterNames(input?.characters);
   return createFilmPlan(input);
 }
 

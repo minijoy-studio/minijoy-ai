@@ -157,6 +157,17 @@ textarea:focus {
   gap: 14px;
 }
 
+.token-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.token-row .button {
+  margin-top: 0;
+}
+
 .characters {
   margin: 20px 0 0;
   padding: 0;

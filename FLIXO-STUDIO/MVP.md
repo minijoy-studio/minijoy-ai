@@ -24,15 +24,18 @@ structure and continuity before generation.
    durations, scene-length bounds, suggested genres, and provider state.
 4. **Validation and safe errors** — bounded request bodies, typed input errors, no stack
    traces or secrets in responses.
-5. **Automated tests** — real HTTP tests plus a cross-check that the studio's advertised
+5. **API hardening** — optional constant-time bearer token, per-client rate limiting,
+   JSON-only POST bodies, symlink-safe static serving, and fail-closed non-loopback binding.
+6. **Automated tests** — real HTTP tests plus a cross-check that the studio's advertised
    limits match the imported pipeline.
 
 ## Out of scope
 
 - Video, audio, editing, or export generation.
-- Authentication, accounts, billing, quotas, or multi-tenant isolation.
+- Per-user accounts, billing, or quotas. A single optional bearer token guards the
+  API, and any non-loopback bind requires it.
 - Durable storage (plans live in process memory and expire after one hour).
-- Public deployment, rate limiting, or production CORS policy.
+- Public deployment or production CORS policy.
 - Copying pipeline logic. The studio imports `FLIXO/film-pipeline.js` directly.
 
 ## API contract

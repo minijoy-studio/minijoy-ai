@@ -26,6 +26,6 @@ export const STUDIO = Object.freeze({
     "Plans are planning documents, not rendered films.",
     "Plans are stored in memory and are lost when the server restarts.",
     "Video, audio, editing, and export providers are not connected.",
-    "The API is unauthenticated and intended for local development only."
+    "There are no user accounts. Set STUDIO_API_TOKEN before binding beyond loopback."
   ])
 });
