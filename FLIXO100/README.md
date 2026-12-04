@@ -21,7 +21,19 @@ FLIXO 1000 AI defines 1,000 specialist role blueprints across 10 worldwide servi
 - Each role is a blueprint with a defined task family and customer segment.
 
 ## Important implementation status
-The 1,000 entries are **role definitions only**. They are not 1,000 running AI models, autonomous workers, or income streams. The current JavaScript router is a basic keyword-routing prototype; it does not call an AI model or perform external work.
+The 1,000 entries are **role definitions only**. They are not 1,000 running AI models, autonomous workers, or income streams. The router is a deterministic keyword classifier; it does not call an AI model or perform external work.
+
+### Current code
+- `router.js` — scores a task against the 10 division ids in `agents.json` and returns a proposal plus up to three alternatives. `index.html` imports this module, so the page and the module share one keyword table.
+- `brain.js` — provider adapter for the OpenAI Responses API. Results follow the ADR-0003 envelope (`ok`, `status`, `externalActionTaken: false`, `error`) and expose `health()`, `describe()` and `brainAdapter`.
+- `director.js` — turns an owner command into a reviewable assignment proposal; `runApprovedAssignment()` refuses to run without `approval: true`.
+- `specialists.js` — the two pilot workflows (social media content planner, product description writer).
+
+### Configuration
+Server-side only: `FLIXO_AI_API_URL`, `FLIXO_AI_API_KEY`, `FLIXO_AI_MODEL`; optional `FLIXO_AI_TIMEOUT_MS` (100–120000 ms, default 30000). Never put these values in browser code or commit them to Git.
+
+### Tests
+From the repository root run `npm test`. To run only this project: `node --test FLIXO100/test/*.test.mjs`.
 
 ## Safe rollout
 1. Build and test one central dispatcher.

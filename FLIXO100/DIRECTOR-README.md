@@ -22,7 +22,14 @@ Uses the shared provider adapter in `brain.js`. Required server-side environment
 - `FLIXO_AI_API_KEY`
 - `FLIXO_AI_MODEL`
 
+Optional:
+- `FLIXO_AI_TIMEOUT_MS` — provider request timeout in milliseconds (100–120000, default 30000).
+
 These must be configured on a secure server, never in browser code or committed to Git.
+
+Results use the ADR-0003 envelope. Failures return `ok: false`, a canonical `status` (`provider_not_configured`, `provider_error`, `rate_limited`, `timeout`, `invalid_provider_response`, `empty_response`), a redacted `error` string, and `externalActionTaken: false`.
+
+Tests: `node --test FLIXO100/test/*.test.mjs` from the repository root.
 
 ## Status
 Code module prepared; not deployed or connected to an authenticated command API. No autonomous operation or revenue is active yet.
