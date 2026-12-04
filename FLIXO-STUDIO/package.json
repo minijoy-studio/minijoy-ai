@@ -1,0 +1,13 @@
+{
+  "name": "flixo-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FLIXO AI STUDIO — QA / test & CI baseline",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
