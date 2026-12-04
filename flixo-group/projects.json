@@ -251,5 +251,273 @@
     }
   ],
   "last_checked": "2026-12-01T09:01:41Z",
-  "layout": "Single monorepo: minijoy-studio/minijoy-ai. Each project owns one working directory."
+  "layout": "Single monorepo: minijoy-studio/minijoy-ai. Each project owns one working directory.",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "project": "shared",
+      "owner": "specialist-devops",
+      "status": "BLOCKED",
+      "depends_on": [],
+      "branch": "main",
+      "evidence": "",
+      "blockers": [
+        "RAILWAY_TOKEN not in secret store",
+        "Railway GitHub App authorization stale (last deploy 2026-11-26 9ef08ab)"
+      ],
+      "next_step": "Owner adds RAILWAY_TOKEN to platform secret store and/or re-authorizes Railway GitHub App for minijoy-studio/minijoy-ai"
+    },
+    {
+      "id": "TASK-002",
+      "project": "shared",
+      "owner": "specialist-devops",
+      "status": "BLOCKED",
+      "depends_on": [],
+      "branch": "main",
+      "evidence": "Workers Builds check fails on docs-only PR #20 and all PR heads; passes on main",
+      "blockers": [
+        "Cloudflare Workers Builds preview configuration requires Cloudflare dashboard access (owner)"
+      ],
+      "next_step": "Fix Workers Builds root/secrets or disable PR preview builds in Cloudflare dashboard"
+    },
+    {
+      "id": "TASK-003",
+      "project": "shared",
+      "owner": "specialist-architect",
+      "status": "DONE",
+      "depends_on": [],
+      "branch": "agent/flixo-ai-studio-a,agent/flixo-ai-studio-b,agent/flixo-business-ai-b",
+      "evidence": "https://github.com/minijoy-studio/minijoy-ai/pull/18 , https://github.com/minijoy-studio/minijoy-ai/pull/17 , https://github.com/minijoy-studio/minijoy-ai/pull/19 (mergeable=true)",
+      "blockers": [],
+      "next_step": "Conflicts resolved; awaiting B review before merge"
+    },
+    {
+      "id": "TASK-004",
+      "project": "shared",
+      "owner": "specialist-architect",
+      "status": "DONE",
+      "depends_on": [],
+      "branch": "agent/specialist-architect",
+      "evidence": "https://github.com/minijoy-studio/minijoy-ai/pull/20 merged as 4d63ea08382ec1318ab90286968176654e249155",
+      "blockers": [],
+      "next_step": "Verify no regressions"
+    },
+    {
+      "id": "TASK-005",
+      "project": "shared",
+      "owner": "specialist-backend",
+      "status": "REVIEW",
+      "depends_on": [
+        "TASK-002"
+      ],
+      "branch": "agent/specialist-backend",
+      "evidence": "https://github.com/minijoy-studio/minijoy-ai/pull/21 (tests SUCCESS; Workers Builds failing)",
+      "blockers": [
+        "Cloudflare Workers preview build (TASK-002)"
+      ],
+      "next_step": "Merge #21 once TASK-002 resolved"
+    },
+    {
+      "id": "TASK-006",
+      "project": "flixo-command-center",
+      "owner": "flixo-command-center-A/B",
+      "status": "BLOCKED",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "branch": "main",
+      "evidence": "https://github.com/minijoy-studio/minijoy-ai/pull/22 merged 759178c7",
+      "blockers": [
+        "Railway deploy blocked (TASK-001)"
+      ],
+      "next_step": "Deploy after Railway authorization; B runs regression"
+    },
+    {
+      "id": "TASK-007",
+      "project": "minijoy-ai",
+      "owner": "minijoy-ai-B",
+      "status": "BLOCKED",
+      "depends_on": [],
+      "branch": "main",
+      "evidence": "MINIJOY AI live on Railway but stale",
+      "blockers": [
+        "FAL_API_KEY / video generation secrets missing"
+      ],
+      "next_step": "Owner sets FAL_API_KEY in Railway; B validates video generation"
+    },
+    {
+      "id": "TASK-008",
+      "project": "flixo-ai",
+      "owner": "flixo-ai-A/B",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "branch": "agent/flixo-ai-a,agent/flixo-ai-b",
+      "evidence": "",
+      "blockers": [],
+      "next_step": "Inspect branch, fix CI, deploy after Railway unblock"
+    },
+    {
+      "id": "TASK-009",
+      "project": "flixo-ai-repair",
+      "owner": "flixo-ai-repair-A/B",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "branch": "agent/flixo-ai-repair-a,agent/flixo-ai-repair-b",
+      "evidence": "",
+      "blockers": [],
+      "next_step": "Inspect branch, fix CI, deploy"
+    },
+    {
+      "id": "TASK-010",
+      "project": "flixo-core-ai",
+      "owner": "flixo-core-ai-A/B",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "branch": "agent/flixo-core-ai-a,agent/flixo-core-ai-b",
+      "evidence": "",
+      "blockers": [
+        "No test suite exists (adds 1-2 days)"
+      ],
+      "next_step": "Add test suite, then deploy"
+    },
+    {
+      "id": "TASK-011",
+      "project": "flixo-command-center",
+      "owner": "flixo-command-center-B",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-006"
+      ],
+      "branch": "agent/flixo-command-center-b",
+      "evidence": "https://github.com/minijoy-studio/minijoy-ai/pull/16",
+      "blockers": [],
+      "next_step": "Post-deploy regression suite"
+    },
+    {
+      "id": "TASK-012",
+      "project": "flixo-ai-studio",
+      "owner": "flixo-ai-studio-A/B",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-001",
+        "TASK-003"
+      ],
+      "branch": "agent/flixo-ai-studio-a,agent/flixo-ai-studio-b",
+      "evidence": "https://github.com/minijoy-studio/minijoy-ai/pull/18 , https://github.com/minijoy-studio/minijoy-ai/pull/17",
+      "blockers": [],
+      "next_step": "B reviews A scaffold, then deploy"
+    },
+    {
+      "id": "TASK-013",
+      "project": "flixo-business-ai",
+      "owner": "flixo-business-ai-A/B",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-001",
+        "TASK-003"
+      ],
+      "branch": "agent/flixo-business-ai-b",
+      "evidence": "https://github.com/minijoy-studio/minijoy-ai/pull/19",
+      "blockers": [],
+      "next_step": "B reviews finance/approval gate, then deploy"
+    },
+    {
+      "id": "TASK-014",
+      "project": "flixo-ai-localize",
+      "owner": "flixo-ai-localize-A",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "branch": "agent/flixo-ai-localize-a",
+      "evidence": "",
+      "blockers": [
+        "No test suite; B agent TBD"
+      ],
+      "next_step": "Build from scratch with tests, then deploy"
+    },
+    {
+      "id": "TASK-015",
+      "project": "shared",
+      "owner": "specialist-qa",
+      "status": "TODO",
+      "depends_on": [
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014"
+      ],
+      "branch": "platform/qa",
+      "evidence": "",
+      "blockers": [],
+      "next_step": "Build integration suite for all 8 projects"
+    },
+    {
+      "id": "TASK-016",
+      "project": "shared",
+      "owner": "specialist-frontend",
+      "status": "TODO",
+      "depends_on": [],
+      "branch": "platform/frontend",
+      "evidence": "",
+      "blockers": [],
+      "next_step": "Standardize UI components/design tokens"
+    },
+    {
+      "id": "TASK-017",
+      "project": "shared",
+      "owner": "specialist-docs",
+      "status": "TODO",
+      "depends_on": [],
+      "branch": "platform/docs",
+      "evidence": "",
+      "blockers": [],
+      "next_step": "Consolidate AGENTS.md, READMEs, ADOPTION guides"
+    },
+    {
+      "id": "TASK-018",
+      "project": "shared",
+      "owner": "specialist-product",
+      "status": "IN_PROGRESS",
+      "depends_on": [],
+      "branch": "flixo/task-registry",
+      "evidence": "this registry",
+      "blockers": [],
+      "next_step": "Keep statuses/evidence current"
+    },
+    {
+      "id": "TASK-019",
+      "project": "shared",
+      "owner": "specialist-devops",
+      "status": "BLOCKED",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "branch": "main",
+      "evidence": "main commit 4d63ea08",
+      "blockers": [
+        "Railway authorization"
+      ],
+      "next_step": "Deploy current main and verify /dashboard + /api/group/status"
+    },
+    {
+      "id": "TASK-020",
+      "project": "shared",
+      "owner": "specialist-qa",
+      "status": "TODO",
+      "depends_on": [],
+      "branch": "main",
+      "evidence": "PRs #6, #22 merged",
+      "blockers": [],
+      "next_step": "Regression check merged PRs"
+    }
+  ]
 }
