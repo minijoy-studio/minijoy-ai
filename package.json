@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:security": "node --test test/security.worker.test.js test/security.server.test.js"
   }
 }
