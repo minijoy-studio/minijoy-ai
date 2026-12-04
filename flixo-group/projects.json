@@ -2,8 +2,8 @@
   "schema_version": 1,
   "group": "FLIXO GROUP",
   "mission_deadline_days": 10,
-  "generated_at": "2026-12-01",
-  "note": "Only facts verified by inspection are recorded as true. 'null' means not verified, never assume working.",
+  "generated_at": "2026-12-04",
+  "note": "Only facts verified by inspection are recorded as true. 'null' means not verified, never assume working. Work status updated 2026-12-04 per owner decision: only MINIJOY AI, FLIXO CORE AI, and FLIXO AI remain active; the other five are paused, not deleted. This is a project-priority change, not proof that running external sessions have been stopped.",
   "projects": [
     {
       "id": "minijoy-ai",
@@ -48,7 +48,8 @@
         "MINIJOY/",
         "PHONE-AI/"
       ],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "ACTIVE"
     },
     {
       "id": "flixo-ai",
@@ -78,7 +79,8 @@
         "FLIXO/film-pipeline.js",
         "FLIXO/index.html"
       ],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "ACTIVE"
     },
     {
       "id": "flixo-ai-repair",
@@ -106,7 +108,8 @@
       "mapped_artifacts": [
         "FLIXO-MASTER/README.md"
       ],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "PAUSED"
     },
     {
       "id": "flixo-core-ai",
@@ -138,7 +141,8 @@
         "FLIXO100/directions-100.json",
         "FLIXO100/pilot-10-agents.json"
       ],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "ACTIVE"
     },
     {
       "id": "flixo-command-center",
@@ -165,7 +169,8 @@
         "FLIXO100/command-center/worker.js",
         "FLIXO100/command-center/index.html"
       ],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "PAUSED"
     },
     {
       "id": "flixo-ai-studio",
@@ -188,7 +193,8 @@
       "launch_ready": false,
       "workdir": "FLIXO-STUDIO/",
       "mapped_artifacts": [],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "PAUSED"
     },
     {
       "id": "flixo-business-ai",
@@ -214,7 +220,8 @@
         "MINIJOY/brain.md",
         "FLIXO100/pilot-10-agents.json"
       ],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "PAUSED"
     },
     {
       "id": "flixo-ai-localize",
@@ -239,7 +246,8 @@
       "mapped_artifacts": [
         "FLIXO100/agents.json"
       ],
-      "monorepo": true
+      "monorepo": true,
+      "work_status": "PAUSED"
     }
   ],
   "last_checked": "2026-12-01T09:01:41Z",
