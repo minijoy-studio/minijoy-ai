@@ -1,0 +1,14 @@
+{
+  "name": "flixo-master-api",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "FLIXO MASTER AI service-request intake API (Kyrgyzstan pilot)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  }
+}
