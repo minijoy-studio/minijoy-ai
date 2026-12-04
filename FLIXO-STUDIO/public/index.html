@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="FLIXO AI Studio — turn a film brief into a structured production plan.">
+  <title>FLIXO AI Studio — Film Planning MVP</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">FLIXO <span>AI STUDIO</span></a>
+    <span class="badge" id="mode-badge">Connecting…</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">CREATION STUDIO · MVP</p>
+      <h1>Plan the film.<br><span>Protect the story.</span></h1>
+      <p class="lede">Turn a brief into a second-accurate production plan with acts, scenes, and continuity-ready prompts. Planning only — video generation is not connected yet.</p>
+    </section>
+
+    <section class="layout">
+      <form id="plan-form" class="panel">
+        <h2>Story brief</h2>
+
+        <label for="title">Film title</label>
+        <input id="title" name="title" type="text" maxlength="160" required placeholder="The Last Signal">
+
+        <label for="premise">Premise</label>
+        <textarea id="premise" name="premise" maxlength="4000" required placeholder="A radio operator hears a voice from a town that no longer exists."></textarea>
+
+        <div class="field-row">
+          <div>
+            <label for="genre">Genre</label>
+            <select id="genre" name="genre" required></select>
+          </div>
+          <div>
+            <label for="duration">Duration</label>
+            <select id="duration" name="duration" required></select>
+          </div>
+        </div>
+
+        <label for="scene-seconds">Scene length (seconds)</label>
+        <input id="scene-seconds" name="sceneSeconds" type="number" min="5" max="60" step="1" value="15" required>
+
+        <fieldset class="characters">
+          <legend>Characters <span class="hint">optional, max 20</span></legend>
+          <div id="characters"></div>
+          <button class="button ghost" id="add-character" type="button">+ Add character</button>
+        </fieldset>
+
+        <button class="button primary" id="create-plan" type="submit">Create production plan</button>
+        <p class="fine-print">The plan is stored in memory on this server and disappears when it restarts. Do not enter private or sensitive information.</p>
+      </form>
+
+      <aside class="panel output" aria-live="polite">
+        <h2>Production plan</h2>
+        <p class="status" id="status" role="status">Fill in the brief and create a plan.</p>
+        <div id="plan-output"></div>
+      </aside>
+    </section>
+
+    <section class="panel prompt-panel" id="prompt-panel" hidden>
+      <h2>Scene prompt</h2>
+      <pre id="prompt-output"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <strong>FLIXO AI</strong>
+    <p>Every second is a story.</p>
+  </footer>
+
+  <template id="character-row">
+    <div class="character-row">
+      <input class="character-name" type="text" maxlength="80" placeholder="Name" aria-label="Character name">
+      <input class="character-description" type="text" maxlength="1000" placeholder="Description and visual continuity" aria-label="Character description">
+      <button class="button icon remove-character" type="button" aria-label="Remove character">×</button>
+    </div>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
