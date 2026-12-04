@@ -58,3 +58,23 @@ Add professional accounts, availability calendars, payments (after legal/payment
 ## Current implementation status
 
 Planning foundation only. No customer-facing service, professional directory, identity verification, payments, booking engine, or AI provider integration is live yet.
+
+## Intake contract (v1)
+
+`intake.js` is a dependency-free contract module for the customer request flow.
+It validates a payload and returns `{ ok, request | errors, safety }`.
+
+- Accepted fields only: `serviceCategory`, `description`, `location { city, area }`,
+  `preferredTime` (ISO date or `"asap"`), `contact { method, value }`,
+  `consentToShareContact` (must be `true`), `photos` (max 5 references).
+- Unknown fields are rejected, including `address` and identity data, so exact
+  home addresses and smuggled PII never enter the request record.
+- Contact details are shared only with explicit consent and never appear in the
+  public brief. `toPublicBrief`, `toProfessionalBrief`, and `redactForLogs`
+  keep phone numbers and emails out of public views and logs.
+- `assessSafety` runs independently of validation, so a dangerous description is
+  escalated even when the rest of the payload is invalid. Emergency guidance
+  tells the customer to move to safety and call the local emergency number; it
+  never gives DIY repair instructions.
+
+Tests: `node --test FLIXO-MASTER/test/intake.test.js`.
