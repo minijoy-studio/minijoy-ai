@@ -39,3 +39,12 @@
 
 ## Current status
 **Prepared backend code; not production deployed; no verified video generation; agents not operational.**
+
+
+## Additional security finding — public Node server (2026-12-07)
+
+The repository's static browser frontend calls `/api/generate` without a user identity or authentication token. Before this patch, `server.js` automatically injected the server-side `MINIJOY_API_SECRET` into every incoming `/api/*` request. If the Node server is publicly reachable and its provider secrets are configured, an anonymous visitor could potentially submit paid video-generation jobs and poll results.
+
+The public Node adapter must fail closed until end-user authentication, per-user quotas, rate limiting, and abuse controls are implemented. The Cloudflare Worker remains a trusted server-to-server API protected by Worker Secrets; do not expose `MINIJOY_API_SECRET` to browser code.
+
+This change disables public Node-proxy API routes other than the read-only group status endpoint. It does not deploy the Worker or prove production security. Re-enable customer generation only after implementing and testing authenticated user sessions and usage limits.
