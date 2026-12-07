@@ -147,12 +147,14 @@ const server = createServer(async (req, res) => {
       else if (value !== undefined) headers.set(key, value);
     }
 
-    // The API secret stays on the server and is never exposed to browser code.
-    if (url.pathname.startsWith("/api/")) {
-      headers.delete("x-minijoy-secret");
-      if (process.env.MINIJOY_API_SECRET) {
-        headers.set("x-minijoy-secret", process.env.MINIJOY_API_SECRET);
-      }
+    // Fail closed: this public Node server has no end-user authentication yet.
+    // Never inject MINIJOY_API_SECRET for anonymous browser requests. Re-enable
+    // these routes only after verified user auth, quotas, and abuse controls exist.
+    if (url.pathname.startsWith("/api/") && url.pathname !== "/api/group/status") {
+      return send(res, 503, JSON.stringify({
+        ok: false,
+        error: "Video API is temporarily disabled until secure user authentication and usage limits are implemented."
+      }));
     }
 
     const init = { method: req.method, headers };
